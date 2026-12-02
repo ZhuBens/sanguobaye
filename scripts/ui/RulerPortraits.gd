@@ -7,7 +7,7 @@ const SHEETS := [
 	preload("res://assets/characters/rulers_c.jpg"),
 ]
 
-# Left to right, top to bottom in each sheet.
+# 图集按从左到右、从上到下顺序排列
 const RULERS := [
 	["董卓", "曹操", "刘备", "孙权",
 	 "吕布", "孙坚", "马腾", "张鲁",

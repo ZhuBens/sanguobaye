@@ -102,7 +102,6 @@ func _build_city_graph() -> void:
 			if neighbor <= city_id or neighbor >= city_positions.size():
 				continue
 			var pts := PackedVector2Array([city_positions[city_id], city_positions[neighbor]])
-			# Dark casing line underneath for crisp road legibility over terrain
 			var casing := Line2D.new()
 			casing.points = pts
 			casing.antialiased = true

@@ -477,7 +477,7 @@ func _refresh_city() -> void:
 	city_title.text = city.name
 	var stable := CampaignFinale.is_stable(city)
 	city_art.texture = CityAtlas.art_for(CityAtlas.profile_for(city.name))
-	city_status.text = "★ 安定城池" if stable else CityManager.civic_status(city)
+	city_status.text = "安定城池" if stable else CityManager.civic_status(city)
 	city_status.add_theme_color_override("font_color", UITheme.JADE if stable else UITheme.MUTED)
 	if city_kpi_values.size() == 4:
 		city_kpi_values[0].text = _grouped_number(int(city.money))

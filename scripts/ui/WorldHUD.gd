@@ -41,14 +41,7 @@ var personnel_btn: Button
 var diplomacy_btn: Button
 var logistics_btn: Button
 var archive_btn: Button
-var enemy_strike_card: PanelContainer
-var enemy_strike_info: Label
-var enemy_strike_btn: Button
-var enemy_sabotage_morale_btn: Button
-var enemy_sabotage_supply_btn: Button
-var enemy_strike_source := -1
-var specialty_row: HBoxContainer
-var specialty_picker: OptionButton
+var enemy_strike := EnemyStrikePanel.new()
 
 func _ready() -> void:
 	$Interface.theme = UITheme.build()
@@ -142,7 +135,7 @@ func _ready() -> void:
 	archive_btn.pressed.connect(_open_archive)
 	bureau_grid.add_child(archive_btn)
 	%Scenario.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_build_enemy_strike_card()
+	enemy_strike.mount(attack.get_parent(), _quick_strike_from_city, _report, refresh)
 	%Muster.pressed.connect(func(): _open_military())
 	%Assart.tooltip_text = "消耗 10 金钱和 4 体力，提升农业。"
 	%Biz.tooltip_text = "消耗 10 金钱和 4 体力，提升商业。"
@@ -259,10 +252,10 @@ func refresh() -> void:
 	if logistics_btn != null:
 		var can_sd := EndgameLogistics.can_trigger_showdown(GameManager)
 		var logi_on := EndgameLogistics.is_enabled(GameManager)
-		logistics_btn.text = "★ 会盟决战" if can_sd else ("后勤 · 托管中" if logi_on else "军务")
+		logistics_btn.text = "会盟决战" if can_sd else ("后勤 · 托管中" if logi_on else "军务")
 		logistics_btn.theme_type_variation = &"PrimaryButton" if can_sd else &""
 		logistics_btn.disabled = int(resources.cities) == 0
-	_refresh_enemy_strike_card(city_id, is_ours)
+	enemy_strike.refresh(city_id, is_ours)
 	targets = CityManager.attack_targets(city_id)
 	red_hare_targets = CityManager.red_hare_routes(city_id)
 	for target: int in red_hare_targets:
@@ -863,90 +856,7 @@ func _go_to_training_city() -> void:
 		get_parent()._reset_view()
 
 func _present_battle_report() -> void:
-	var report := ArmyManager.campaign_report
-	if report.is_empty():
-		return
-	var victory := int(report.result) == 1
-	var resupply_city := int(report.get("resupply_city", report.target if victory else GameManager.selected_city))
-	var lines: PackedStringArray = ["%s → %s" % [report.source_name, report.target_name], ""]
-	var first_loss := -1
-	for squad: Dictionary in report.get("squads", []):
-		var row := "%s · %s    出战 %d，剩余 %d，损失 %d" % [
-			squad.name, BattlePiece.troop_name(int(squad.type)), squad.initial, squad.remaining, squad.loss
-		]
-		if int(squad.horses_lost) > 0:
-			row += "，失马 %d" % int(squad.horses_lost)
-		lines.append(row)
-		if first_loss < 0 and int(squad.loss) > 0:
-			first_loss = int(squad.id)
-	if lines.size() == 2:
-		lines.append("%s出战 %d 人，损失 %d 人，剩余 %d 人。" % [
-			report.commander_name, report.initial_arms, report.casualties, report.remaining_arms
-		])
-	lines.append("")
-	var can_resupply := GameManager.owns_city(resupply_city)
-	var occupied := can_resupply and bool(report.get("occupied", false))
-	var limited := int(GameManager.bridge.get_sortie_status().limit) > 0
-	if occupied:
-		GameManager.select_city(resupply_city)
-		var city: Dictionary = GameManager.bridge.get_city_info(resupply_city)
-		lines.append("接管%s · 民忠 %d · 驻军 %d · 存粮 %d · 预备兵 %d" % [
-			city.name, city.people_devotion, CampaignOperations.garrison(GameManager.bridge, resupply_city), city.food, city.mothball_arms])
-		var relic_name := str(report.get("captured_relic", ""))
-		if not relic_name.is_empty():
-			lines.append("★ 战利品 · 缴获神兵【%s】（神兵库 %d / 13，全军士气 +%d）" % [relic_name, GameManager.captured_relics.size(), GameManager.relic_morale_bonus()])
-		var captured_captives: Array = report.get("captured_captives", [])
-		if not captured_captives.is_empty():
-			lines.append("★ 俘虏敌将 · %s（可前往人事窗口劝降、释放或索要赎金）" % "、".join(PackedStringArray(captured_captives)))
-		if bool(report.get("showdown_won", false)):
-			lines.append("★ 会盟大捷 · 荡平反霸联军主城，天下归心！")
-		var threat := GameManager.pending_invasion
-		if int(threat.get("target", -1)) == resupply_city:
-			lines.append("军情 · %s约 %d 人，下次月结抵达。" % [GameManager.ruler_name(int(threat.owner)), threat.troops])
-		lines.append("参战部队下月恢复出征。可先整军、调粮或准备下一条行军路线。" if limited else
-			"可留守补员、从连通城池调粮，或继续出征。")
-	elif can_resupply:
-		lines.append("到%s按各队损失补员。" % GameManager.bridge.get_city_info(resupply_city).name)
-	elif bool(report.get("defending", false)):
-		lines.append("我方领地已失守。")
-	var can_continue := occupied and not CityManager.attack_targets(resupply_city).is_empty() \
-		and CityManager.can_issue_order(resupply_city, GameManager.actor_for_city(resupply_city))
-	var action := "返回地图"
-	if can_continue:
-		action = "筹备下一战" if limited else "继续出征"
-	if can_resupply and not occupied:
-		action = "前往整军"
-	var dialog := TutorialGuideSystem.show_dialog($Interface, "接管城池 · " + report.title if occupied else report.title,
-		"\n".join(lines), action)
-	if occupied:
-		dialog.add_button("留守整军", true, "garrison")
-		var supply := dialog.add_button("调拨粮草", true, "supply")
-		supply.disabled = GameManager.bridge.get_supply_destinations(resupply_city).is_empty()
-		var captured_list: Array = report.get("captured_captives", [])
-		if not captured_list.is_empty():
-			dialog.add_button("处置俘虏", true, "captives")
-		dialog.custom_action.connect(func(action: StringName):
-			dialog.hide()
-			dialog.queue_free()
-			_acknowledge_report()
-			if action == &"garrison":
-				_open_military.call_deferred(-1, first_loss)
-			elif action == &"supply":
-				_open_food_to.call_deferred(resupply_city)
-			elif action == &"captives":
-				_open_personnel.call_deferred(1)
-		)
-	dialog.confirmed.connect(func():
-		dialog.hide()
-		if can_resupply:
-			GameManager.select_city(resupply_city)
-		_acknowledge_report()
-		if can_continue:
-			_show_targets.call_deferred()
-		elif can_resupply and not occupied:
-			_open_military.call_deferred(-1, first_loss)
-	)
-	dialog.canceled.connect(_acknowledge_report)
+	WorldBattleReport.present(self, $Interface)
 
 func _acknowledge_report() -> void:
 	ArmyManager.campaign_report = {}
@@ -965,144 +875,11 @@ func _open_ruler_rank() -> void:
 	$Interface.add_child(desk)
 	desk.show_page()
 
-func _build_enemy_strike_card() -> void:
-	enemy_strike_card = PanelContainer.new()
-	enemy_strike_card.name = "EnemyStrikeCard"
-	enemy_strike_card.visible = false
-	var box_style := UITheme.card_surface(UITheme.RUST, UITheme.INK, 10, 3)
-	box_style.border_width_left = 4
-	enemy_strike_card.add_theme_stylebox_override("panel", box_style)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 6)
-	enemy_strike_card.add_child(stack)
-	UITheme.make_section_heading(stack, "快捷攻城与计略", UITheme.RUST, 14)
-	enemy_strike_info = Label.new()
-	enemy_strike_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	enemy_strike_info.add_theme_font_size_override("font_size", 13)
-	enemy_strike_info.add_theme_color_override("font_color", UITheme.PAPER)
-	stack.add_child(enemy_strike_info)
-	enemy_strike_btn = Button.new()
-	enemy_strike_btn.name = "QuickStrike"
-	enemy_strike_btn.custom_minimum_size = Vector2(0, 40)
-	enemy_strike_btn.theme_type_variation = &"PrimaryButton"
-	enemy_strike_btn.pressed.connect(_quick_strike_enemy_city)
-	stack.add_child(enemy_strike_btn)
-	var strat_row := HBoxContainer.new()
-	strat_row.add_theme_constant_override("separation", 6)
-	stack.add_child(strat_row)
-	enemy_sabotage_morale_btn = Button.new()
-	enemy_sabotage_morale_btn.text = "计略 · 扰乱士气"
-	enemy_sabotage_morale_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	enemy_sabotage_morale_btn.custom_minimum_size.y = 34
-	enemy_sabotage_morale_btn.tooltip_text = "每月一次，由邻城太守施计动摇守军；成功后攻城敌军士气 -20，我军士气 +15、战意 +35！"
-	enemy_sabotage_morale_btn.pressed.connect(_run_enemy_stratagem.bind("军心涣散"))
-	strat_row.add_child(enemy_sabotage_morale_btn)
-	enemy_sabotage_supply_btn = Button.new()
-	enemy_sabotage_supply_btn.text = "计略 · 袭扰粮道"
-	enemy_sabotage_supply_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	enemy_sabotage_supply_btn.custom_minimum_size.y = 34
-	enemy_sabotage_supply_btn.tooltip_text = "每月一次，由邻城太守截断补给；成功后攻城敌方城门耐久直接 -35、敌军士气 -10，我军战意 +20！"
-	enemy_sabotage_supply_btn.pressed.connect(_run_enemy_stratagem.bind("粮道受阻"))
-	strat_row.add_child(enemy_sabotage_supply_btn)
-	var launch_row := attack.get_parent()
-	var body_parent := launch_row.get_parent()
-	body_parent.add_child(enemy_strike_card)
-	body_parent.move_child(enemy_strike_card, launch_row.get_index())
-
-	# 己方城池废土改造专精选择器
-	specialty_row = HBoxContainer.new()
-	specialty_row.name = "CitySpecialtyRow"
-	specialty_row.add_theme_constant_override("separation", 8)
-	var sp_lbl := Label.new()
-	sp_lbl.text = "废土专精"
-	sp_lbl.add_theme_font_size_override("font_size", 13)
-	sp_lbl.add_theme_color_override("font_color", UITheme.JADE)
-	specialty_row.add_child(sp_lbl)
-	specialty_picker = OptionButton.new()
-	specialty_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	specialty_picker.custom_minimum_size.y = 32
-	specialty_picker.fit_to_longest_item = false
-	for s_name in GameManager.SPECIALTY_NAMES:
-		specialty_picker.add_item(s_name)
-	specialty_picker.item_selected.connect(func(idx: int):
-		GameManager.set_city_specialty(GameManager.selected_city, idx)
-		GameAudio.play_ui(&"ui_confirm", -6.0)
-		_report("已将本城专精调整为：%s" % GameManager.SPECIALTY_NAMES[idx])
-	)
-	specialty_row.add_child(specialty_picker)
-	body_parent.add_child(specialty_row)
-	body_parent.move_child(specialty_row, launch_row.get_index())
-
-func _run_enemy_stratagem(tag: String) -> void:
-	if enemy_strike_source < 0:
-		return
-	var target_id := GameManager.selected_city
-	var bridge := GameManager.bridge
-	var actor_id := GameManager.actor_for_city(enemy_strike_source)
-	var actor: Dictionary = bridge.get_person_info(actor_id) if actor_id >= 0 else {}
-	var strat := int(actor.get("strategy", 60))
-	var chance := clampi(45 + strat / 2, 55, 95)
-	var roll := absi(target_id * 37 + int(bridge.get_month()) * 19 + strat) % 100
-	GameManager.stratagem_used_month = GameManager._campaign_month()
-	if roll < chance:
-		GameManager.apply_sabotage(target_id, tag)
-		GameAudio.play_sfx(&"war_horn", -5.0)
-		var effect_desc := "下次攻城敌军士气 -20，我军士气 +15、战意 +35" if tag == "军心涣散" else "下次攻城城门耐久直接 -35、敌军士气 -10，我军战意 +20"
-		_report("计略成功！%s陷入【%s】（%s）。" % [bridge.get_city_info(target_id).name, tag, effect_desc])
-	else:
-		_report("计略被敌方识破（%s智谋 %d，成功率 %d%%），下月可再试。" % [actor.get("name", "太守"), strat, chance], true)
-	refresh()
-
-func _refresh_enemy_strike_card(city_id: int, is_ours: bool) -> void:
-	if specialty_row != null:
-		specialty_row.visible = is_ours
-		if is_ours:
-			specialty_picker.select(GameManager.city_specialty_for(city_id))
-	if enemy_strike_card == null:
-		return
-	enemy_strike_source = -1
-	if is_ours:
-		enemy_strike_card.hide()
-		return
-	var bridge := GameManager.bridge
-	var best_source := -1
-	var best_arms := -1
-	for neighbor: int in bridge.get_city_neighbors(city_id):
-		if GameManager.owns_city(neighbor) and CityManager.can_issue_order(neighbor, GameManager.actor_for_city(neighbor)):
-			var garrison := CampaignOperations.garrison(bridge, neighbor)
-			if garrison > best_arms:
-				best_arms = garrison
-				best_source = neighbor
-	var enemy_garrison := CampaignOperations.garrison(bridge, city_id)
-	var defenders: Array = bridge.get_city_commanders(city_id)
-	var lead_name := str(bridge.get_person_info(int(defenders[0])).get("name", "无守将")) if not defenders.is_empty() else "无守将"
-	var sab_tag := str(GameManager.sabotaged_cities.get(str(city_id), ""))
-	var sab_note := "  ·  【%s】" % sab_tag if not sab_tag.is_empty() else ""
-	if best_source < 0:
-		enemy_strike_info.text = "守军约 %d 人（主将：%s）%s\n未与己方城池直接接壤，暂无法直接出征。" % [enemy_garrison, lead_name, sab_note]
-		enemy_strike_btn.visible = false
-		enemy_sabotage_morale_btn.visible = false
-		enemy_sabotage_supply_btn.visible = false
-		enemy_strike_card.show()
-		return
-	enemy_strike_source = best_source
-	var source_name := str(bridge.get_city_info(best_source).get("name", ""))
-	var route_name := StrategicMarchSystem.route_name(bridge.get_route(best_source, city_id, -1))
-	enemy_strike_info.text = "守军约 %d 人（主将：%s）%s\n可由 %s（现役 %d 人 · %s）直击出征" % [enemy_garrison, lead_name, sab_note, source_name, best_arms, route_name]
-	enemy_strike_btn.visible = true
-	enemy_strike_btn.text = "从%s快速出征  →" % source_name
-	var strat_used := GameManager.stratagem_used_month == GameManager._campaign_month()
-	enemy_sabotage_morale_btn.visible = true
-	enemy_sabotage_supply_btn.visible = true
-	enemy_sabotage_morale_btn.disabled = strat_used or not sab_tag.is_empty()
-	enemy_sabotage_supply_btn.disabled = strat_used or not sab_tag.is_empty()
-	enemy_strike_card.show()
-
-func _quick_strike_enemy_city() -> void:
-	if enemy_strike_source < 0:
+func _quick_strike_from_city(source_city: int) -> void:
+	if source_city < 0:
 		return
 	var target_city := GameManager.selected_city
-	GameManager.select_city(enemy_strike_source)
+	GameManager.select_city(source_city)
 	_open_military(target_city)
 
 func _quick_develop_city() -> void:

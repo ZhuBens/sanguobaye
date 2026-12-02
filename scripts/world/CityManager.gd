@@ -49,7 +49,7 @@ static func recruit(city_id: int, actor_id: int, requested: int, notify := true)
 		return receipt
 	var bridge := GameManager.bridge
 	var before: Dictionary = bridge.get_city_info(city_id)
-	# The native order reports recruitment before chapter rewards enter the reserve.
+	# 原生指令先返回本次征兵数，章节奖励随后入库
 	var record := func(tag: String, city: int, count: int):
 		if tag == "order.conscript" and city == city_id:
 			receipt.people = count

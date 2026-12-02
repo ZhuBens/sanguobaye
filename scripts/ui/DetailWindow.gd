@@ -31,7 +31,6 @@ func build_page(caption: String) -> void:
 	layout.add_theme_constant_override("separation", 14)
 	surface.add_child(layout)
 
-	# Symmetrical Wasteland Mecha Header Banner
 	var banner := PanelContainer.new()
 	banner.add_theme_stylebox_override("panel", UITheme.banner_surface(10))
 	layout.add_child(banner)
@@ -40,7 +39,7 @@ func build_page(caption: String) -> void:
 	header.add_theme_constant_override("separation", 12)
 	banner.add_child(header)
 
-	# Left balancing tag matching ReturnToGame width so the title is dead-center
+	# 左侧占位与返回按钮等宽，保持标题居中
 	var left_balance := Control.new()
 	left_balance.custom_minimum_size = Vector2(132, 1)
 	left_balance.mouse_filter = Control.MOUSE_FILTER_IGNORE

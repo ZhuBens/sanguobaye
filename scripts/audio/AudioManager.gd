@@ -131,17 +131,14 @@ func _setup_bus_effects() -> void:
 		AudioServer.add_bus_effect(mus_idx, eq)
 
 func _build_synth_cues() -> void:
-	# UI tactile cues
 	_synth_cues[&"ui_hover"] = _make_tone(0.055, [680.0, 1360.0], [0.55, 0.22], 0.003, 0.020, 0.08, 0.24)
 	_synth_cues[&"ui_click"] = _make_tone(0.11, [420.0, 890.0, 1620.0], [0.65, 0.38, 0.16], 0.002, 0.036, 0.14, 0.44)
 	_synth_cues[&"ui_confirm"] = _make_chord(0.28, [293.66, 440.0, 587.33], [0.55, 0.42, 0.30], 0.004, 0.105, 0.52)
 	_synth_cues[&"ui_cancel"] = _make_tone(0.14, [330.0, 246.94], [0.55, 0.40], 0.003, 0.052, 0.08, 0.36)
 	_synth_cues[&"unit_select"] = _make_tone(0.16, [520.0, 1080.0, 2140.0], [0.50, 0.35, 0.22], 0.002, 0.048, 0.20, 0.42)
-	# Interior / Economy differentiated cues
 	_synth_cues[&"coin_clink"] = _make_chord(0.32, [1975.5, 2637.0, 3136.0], [0.48, 0.38, 0.26], 0.002, 0.095, 0.42)
 	_synth_cues[&"farm_rustle"] = _make_tone(0.24, [240.0, 390.0], [0.42, 0.26], 0.015, 0.090, 0.45, 0.38)
 	_synth_cues[&"recruit_march"] = _make_drum(0.38, 124.0, 62.0, 0.003, 0.14, 0.32, 0.62)
-	# Battlefield cinematic cues
 	_synth_cues[&"impact_sub"] = _make_drum(0.36, 118.0, 44.0, 0.002, 0.13, 0.18, 0.85)
 	_synth_cues[&"battle_drum"] = _make_drum(0.55, 138.0, 54.0, 0.003, 0.21, 0.26, 0.82)
 	_synth_cues[&"war_horn"] = _make_horn(0.75, 146.83, 0.62)
@@ -149,7 +146,7 @@ func _build_synth_cues() -> void:
 	_synth_cues[&"victory_fanfare"] = _make_chord(0.85, [293.66, 369.99, 440.0, 587.33], [0.50, 0.44, 0.42, 0.36], 0.012, 0.32, 0.58)
 
 func _build_ambience_loops() -> void:
-	# Seamless 3.0s procedural ambience loops (no external .import files required)
+	# 3 秒无缝循环环境音（程序化合成）
 	_ambience_loops[&"world"] = _make_ambience(3.0, 0.04, 0.0, 0.20)
 	_ambience_loops[&"battle"] = _make_ambience(3.0, 0.07, 0.08, 0.26)
 	_ambience_loops[&"waterfront"] = _make_ambience(3.0, 0.16, 0.0, 0.24)
@@ -173,7 +170,7 @@ func _make_ambience(dur: float, lp_cut: float, crackle: float, peak: float) -> A
 			s += rng.randf_range(-1.0, 1.0) * crackle
 		buf[i] = s
 		max_v = maxf(max_v, absf(s))
-	# Crossfade loop seam cleanly (last 10% blended into first 10%)
+	# 末段 10% 与首段 10% 交叉淡化，消除循环接缝
 	var seam := count / 10
 	for i in range(seam):
 		var w := float(i) / float(seam)

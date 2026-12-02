@@ -153,7 +153,6 @@ func _build_slots_tab() -> void:
 			row.add_child(btn_del)
 
 func _build_chronicle_tab() -> void:
-	# Trend summary card
 	var trend_card := PanelContainer.new()
 	trend_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.JADE, UITheme.INK, 12, 3))
 	body_stack.add_child(trend_card)
@@ -195,7 +194,6 @@ func _build_chronicle_tab() -> void:
 			val.add_theme_color_override("font_color", UITheme.BRASS)
 			row.add_child(val)
 
-	# Chronicle log
 	var log_card := PanelContainer.new()
 	log_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.GOLD_RIM, UITheme.INK, 12, 3))
 	body_stack.add_child(log_card)
@@ -251,7 +249,7 @@ func _build_achievements_tab() -> void:
 		col.add_theme_constant_override("separation", 4)
 		card.add_child(col)
 		var title := Label.new()
-		title.text = ("★ 已达成 · " if done else "○ 未解锁 · ") + str(b.name)
+		title.text = ("已达成 · " if done else "未解锁 · ") + str(b.name)
 		title.add_theme_font_size_override("font_size", 16)
 		title.add_theme_color_override("font_color", UITheme.BRASS if done else UITheme.MUTED)
 		col.add_child(title)

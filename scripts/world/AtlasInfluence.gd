@@ -38,7 +38,6 @@ func _draw() -> void:
 			continue
 		var col: Color = colors[owner]
 		_draw_halo(positions[index], 144.0, Color(col, 0.26))
-		# Crisp ink-wash outer domain contour ring
 		var contour := PackedVector2Array()
 		for s in range(25):
 			var a := TAU * s / 24.0
@@ -53,7 +52,6 @@ func _draw() -> void:
 		if a_owner > 0 and a_owner == b_owner:
 			_draw_halo(midpoint, 108.0, Color(colors[a_owner], 0.20))
 		elif a_owner > 0 and b_owner > 0 and a_owner != b_owner:
-			# Contested frontier marker perpendicular to the road between rival factions
 			var perp := (pb - pa).normalized().orthogonal() * 14.0
 			draw_line(midpoint - perp, midpoint + perp, Color("#0b1212cc"), 4.2, true)
 			draw_line(midpoint - perp * 0.88, midpoint + perp * 0.88, Color("#ecc689aa"), 1.8, true)

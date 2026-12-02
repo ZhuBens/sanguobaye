@@ -11,7 +11,6 @@ func _ready() -> void:
 	var level := GameManager.ruler_level
 	var name_of_ruler := GameManager.faction_name()
 
-	# Hero Dossier Card
 	var hero_card := PanelContainer.new()
 	hero_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.GOLD_RIM, UITheme.CARD, 16, 8))
 	body.add_child(hero_card)

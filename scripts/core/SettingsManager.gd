@@ -1,6 +1,5 @@
 extends Node
 
-## 全局设置管理器 (持久化至 user://settings.cfg，兼容 Android & Windows)
 
 const SETTINGS_PATH := "user://settings.cfg"
 

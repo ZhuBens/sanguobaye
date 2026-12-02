@@ -29,7 +29,6 @@ func _ready() -> void:
 	var status := GameManager.finale.progress(GameManager.bridge, GameManager.owned_cities())
 	var result: Dictionary = status.result
 
-	# Hero Banner Card
 	var hero := PanelContainer.new()
 	hero.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.GOLD_RIM, UITheme.INK, 14, 8))
 	body.add_child(hero)

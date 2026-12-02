@@ -1,6 +1,5 @@
 extends Node
 
-## 多槽位 JSON 存档系统 (含版本号、SHA-256 校验、备份保护与 v1->v2 迁移)
 
 const SAVE_DIR := "user://saves"
 const SCHEMA_VERSION := 2
@@ -89,7 +88,7 @@ func load_slot(slot: int) -> Dictionary:
 func migrate_envelope(env: Dictionary) -> Dictionary:
 	var ver := int(env.get("schema_version", 1))
 	if ver < 2:
-		# Migrate flat v1 save dict into v2 envelope with checksum
+		# 兼容旧版 v1 扁平存档，迁移为带校验的 v2 结构
 		var payload := env.duplicate(true)
 		payload.erase("schema_version")
 		if not payload.has("morale_default"):
@@ -101,8 +100,7 @@ func migrate_envelope(env: Dictionary) -> Dictionary:
 		}
 	return env
 
-# Campaign checkpoints use their own single slot. The existing metadata slots
-# are kept available to older screens and tools.
+# 战役检查点使用独立单槽，保留既有槽位接口以兼容旧界面和工具
 var campaign_path := "user://campaign/current.json"
 
 func _campaign_temp(extension: String) -> String:

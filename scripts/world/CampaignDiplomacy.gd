@@ -143,7 +143,7 @@ static func sign_alliance(game: Node, city_id: int, actor_id: int, target_factio
 		game.pending_invasion.clear()
 	game.log_chronicle("同盟", "与【%s】缔结 %d 个月军事同盟。" % [game.ruler_name(target_faction), ALLIANCE_MONTHS])
 	game.save_campaign()
-	return {"ok": true, "code": 0, "msg": "★ 已与%s缔结 %d 个月军事同盟！可随时邀其「联合夹击」共同敌城。" % [
+	return {"ok": true, "code": 0, "msg": "已与%s缔结 %d 个月军事同盟，可随时邀其联合夹击共同敌城。" % [
 		game.ruler_name(target_faction), ALLIANCE_MONTHS
 	]}
 
@@ -156,7 +156,7 @@ static func request_joint_strike(game: Node, city_id: int, actor_id: int, ally_f
 	game.apply_sabotage(enemy_city_id, "盟军牵制")
 	var cname := str(game.bridge.get_city_info(enemy_city_id).get("name", "敌城"))
 	game.save_campaign()
-	return {"ok": true, "code": 0, "msg": "★ 盟友%s已出兵牵制【%s】！我军下次攻打该城开局士气 +12、战意 +30。" % [
+	return {"ok": true, "code": 0, "msg": "盟友%s已出兵牵制【%s】，我军下次攻打该城开局士气 +12、战意 +30。" % [
 		game.ruler_name(ally_faction), cname
 	]}
 
@@ -167,7 +167,7 @@ static func induce_faction(game: Node, city_id: int, actor_id: int, target_facti
 		state["treaties"].erase(str(target_faction))
 		game.log_chronicle("劝降", "不战而屈人之兵，成功劝降【%s】举族归顺！" % game.ruler_name(target_faction))
 		game.save_campaign()
-		return {"ok": true, "code": 0, "msg": "★ 不战而屈人之兵！%s举族归降，其全部城池与武将已并入我方版图！" % game.ruler_name(target_faction)}
+		return {"ok": true, "code": 0, "msg": "不战而屈人之兵，%s举族归降，全部城池与武将已并入我方版图。" % game.ruler_name(target_faction)}
 	if res == 3:
 		return {"ok": false, "code": res, "msg": "府库资金不足 60 金，无法遣使劝降。"}
 	if res == 2:

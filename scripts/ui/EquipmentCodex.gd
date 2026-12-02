@@ -54,7 +54,6 @@ var grant_controls_row := HBoxContainer.new()
 func _ready() -> void:
 	build_page("废土军械库 · 武器大全与名马")
 
-	# Top Relic Collection Resonance Bar
 	var top_bar := PanelContainer.new()
 	top_bar.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.JADE, UITheme.INK, 10, 3))
 	content.add_child(top_bar)
@@ -92,7 +91,7 @@ func _ready() -> void:
 	entries.append_array(GameManager.bridge.get_weapons())
 	entries.append({"id": STANDARD_BOW, "name": "制式铁胎弓", "bonus": 0})
 	for entry: Dictionary in entries:
-		var owned_mark := "★ " if int(entry.id) in GameManager.captured_relics else "· "
+		var owned_mark := "● " if int(entry.id) in GameManager.captured_relics else "· "
 		list.add_item(owned_mark + str(entry.name))
 
 	var scroll := ScrollContainer.new()
@@ -105,7 +104,6 @@ func _ready() -> void:
 	body.add_theme_constant_override("separation", 10)
 	scroll.add_child(body)
 
-	# Title + Highlight Tag Row
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 12)
 	body.add_child(title_row)
@@ -123,7 +121,6 @@ func _ready() -> void:
 	tags.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tag_pill.add_child(tags)
 
-	# Wasteland 3D Armory Turntable Viewport
 	var frame_box := UITheme.card_surface(UITheme.GOLD_RIM, Color("#070a0f"), 6, 3)
 	model_frame.add_theme_stylebox_override("panel", frame_box)
 	body.add_child(model_frame)
@@ -143,7 +140,6 @@ func _ready() -> void:
 	notice.add_theme_color_override("font_color", UITheme.MUTED)
 	model_frame.add_child(notice)
 
-	# 3D Inspection Controls
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 8)
 	body.add_child(tools)
@@ -174,7 +170,6 @@ func _ready() -> void:
 		tools.add_child(turn)
 		rotation_buttons.append(turn)
 
-	# 3-Column Tactical Spec Dashboard
 	var specs := HBoxContainer.new()
 	specs.add_theme_constant_override("separation", 10)
 	body.add_child(specs)
@@ -190,7 +185,6 @@ func _ready() -> void:
 	var c3 := _spec_card(specs, "神兵库状态", spec_relic_val, UITheme.COL_ACCENT_GREEN)
 	c3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	# Dynamic Weapon Grant & Unequip Card
 	grant_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.BRASS, UITheme.INK, 12, 3))
 	body.add_child(grant_card)
 	var grant_stack := VBoxContainer.new()
@@ -216,7 +210,6 @@ func _ready() -> void:
 	unequip_btn.pressed.connect(_on_unequip_weapon)
 	grant_controls_row.add_child(unequip_btn)
 
-	# Armory Lore & Deployment Card
 	var detail_card := PanelContainer.new()
 	detail_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.BORDER, UITheme.INK, 14, 3))
 	body.add_child(detail_card)
@@ -263,7 +256,6 @@ func _setup_model_view() -> void:
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.fov = 34.0
 
-	# Wasteland Gunmetal Armored Turntable Plinth
 	var base := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 1.08
@@ -320,7 +312,6 @@ func _setup_model_view() -> void:
 	ambient.environment.ambient_light_energy = 0.62
 	world.add_child(ambient)
 
-	# 3-Point Wasteland Industrial Lighting: warm amber key + cyber cyan rim + orange under-bounce
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-36, -34, -14)
 	key.light_color = Color("#ffebd2")
@@ -386,7 +377,7 @@ func _select(index: int) -> void:
 	camera.look_at(focus)
 
 	var collected := id in GameManager.captured_relics
-	spec_relic_val.text = "★ 已缴获（士气+3）" if collected else "未缴获"
+	spec_relic_val.text = "已缴获（士气+3）" if collected else "未缴获"
 	spec_relic_val.add_theme_color_override("font_color", UITheme.COL_ACCENT_GREEN if collected else UITheme.MUTED)
 	if id == TREASURE:
 		tags.text = "传奇坐骑 · 战场移动 +2 格 · 每月可发动三段奔袭"
@@ -426,7 +417,7 @@ func _rotate_preview(event: InputEvent) -> void:
 
 func _weapon_details(entry: Dictionary) -> String:
 	var collected := int(entry.id) in GameManager.captured_relics
-	var relic_line := "神兵库状态 · ★ 已缴获收录（全军战前基础士气 +3，当前总共鸣 +%d）" % GameManager.relic_morale_bonus() \
+	var relic_line := "神兵库状态 · 已缴获收录（全军战前基础士气 +3，当前总共鸣 +%d）" % GameManager.relic_morale_bonus() \
 		if collected else "神兵库状态 · 未缴获（攻克敌方城池或触发古战场遗迹事件可缴获）"
 	if int(entry.id) == STANDARD_BOW:
 		return "%s\n适用部队 · 弓兵\n实战机制 · 远程射击，按横纵 3 格计算射程，适合城门外远程消耗。\n当前配发 · 武将改编弓兵后自动装配。" % relic_line

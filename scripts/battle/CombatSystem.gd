@@ -1,7 +1,6 @@
 extends Node
 class_name CombatSystem
 
-## 独立战斗结算系统: 攻击、伤害、士气 (Morale) 与 战意/怒气 (Rage)
 
 signal morale_changed(unit_idx: int, new_morale: int)
 signal rage_changed(unit_idx: int, new_rage: int)
@@ -21,6 +20,41 @@ const SKILL_NAMES := {
 }
 
 const ORDER_BATTLE_ULTIMATE := 200
+const ORDER_AI_ULT_MASK := 205
+const ORDER_GATE_SABOTAGE := 206
+const TARGET_GATE_SENTINEL := 65535
+
+enum UltId {
+	LVBU = 1,
+	GUANYU = 2,
+	ZHANGFEI = 3,
+	ZHAOYUN = 4,
+	MACHAO = 5,
+	ZHUGELIANG = 6,
+	ZHOUYU = 7,
+	CAOCAO = 8,
+	LIUBEI = 9,
+	SUNQUAN = 10,
+	CAVALRY_GENERIC = 11,
+	INFANTRY_GENERIC = 12,
+	ARCHER_GENERIC = 13,
+	NAVY_GENERIC = 14,
+	SIMAYI = 21,
+	HUANGZHONG = 22,
+	DIANWEI = 23,
+	TAISHICI = 24,
+	LUXUN = 25,
+}
+
+const ULTIMATE_SUMMARY_NOTES := {
+	UltId.ZHUGELIANG: " 奇门改天转晴！",
+	UltId.CAOCAO: " 全军鼓舞（回血/士气+15/战意+25%）！",
+	UltId.SIMAYI: " 范围禁咒沉默生效！",
+	UltId.HUANGZHONG: " 百步穿杨超远狙击！",
+	UltId.DIANWEI: " 恶来狂戟破甲反扑！",
+	UltId.TAISHICI: " 弦无虚发二段追射！",
+	UltId.LUXUN: " 连营火海席卷敌阵！",
+}
 
 const HERO_ULTIMATES := {
 	"吕布": {"id": 1, "name": "无双鬼神戟", "color": Color("#ff564a"), "vfx": "slash",
@@ -83,8 +117,8 @@ static func hero_callout(hero_name: String, kind: String) -> String:
 		"low": return "死守阵线，绝不溃退！"
 	return ""
 
-var unit_morale: Dictionary = {} # unit_idx -> int (0..100)
-var unit_rage: Dictionary = {}   # unit_idx -> int (0..100)
+var unit_morale: Dictionary = {}
+var unit_rage: Dictionary = {}
 
 static func is_ally_skill(action: int) -> bool:
 	return action == Action.HEAL
@@ -150,7 +184,7 @@ static func ultimate_info(unit: Dictionary) -> Dictionary:
 func execute_ultimate(caster_idx: int, target_idx: int, ult_id: int, hit_gate := false) -> int:
 	if GameManager.bridge == null:
 		return -1
-	var target_param := 65535 if hit_gate else target_idx
+	var target_param := TARGET_GATE_SENTINEL if hit_gate else target_idx
 	return GameManager.bridge.exec_order(ORDER_BATTLE_ULTIMATE, caster_idx, target_param, ult_id)
 
 func execute_attack(atk_idx: int, def_idx: int, action: int) -> Dictionary:

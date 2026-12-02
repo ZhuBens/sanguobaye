@@ -1,7 +1,6 @@
 extends Node
 class_name UITheme
 
-## 粗犷废土机甲涂鸦风 · Wasteland Mecha Graffiti 统一视觉规范
 
 const COL_BG_DARK      := Color(0.055, 0.068, 0.086, 1.0)
 const COL_PANEL_BG     := Color(0.086, 0.106, 0.133, 1.0)
@@ -20,7 +19,6 @@ const FONT_SIZE_SMALL := 13
 const BODY_FONT := preload("res://assets/fonts/CampaignSans.ttf")
 const TITLE_FONT := preload("res://assets/fonts/CampaignSerif.ttf")
 
-# Core Wasteland Mecha Palette (100% opaque armor plates + high-contrast graffiti accents)
 const INK := Color("#0a0d12")
 const CARD := Color("#12171f")
 const PANEL := Color("#151b24")

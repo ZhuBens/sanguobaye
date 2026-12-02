@@ -128,7 +128,7 @@ func _do_search(city_id: int, actor_id: int) -> void:
 	if found_talent[0] >= 0:
 		var p: Dictionary = bridge.get_person_info(found_talent[0])
 		GameAudio.play_ui(&"ui_confirm", -3.0)
-		_set_banner("★ 寻访大喜！招揽在野武将【%s】（武力 %d / 智力 %d）加入本城驻军！" % [
+		_set_banner("寻访成功：招揽在野武将【%s】（武力 %d / 智力 %d）加入本城驻军。" % [
 			p.name, int(p.force), int(p.iq)
 		])
 	elif code == 0 and found_gold[0] > 0:
@@ -191,7 +191,7 @@ func _build_captives_tab() -> void:
 			var res := GameManager.surrender_captive(cid, actor_id, pid)
 			if res == 0:
 				GameAudio.play_ui(&"ui_confirm", -3.0)
-				_set_banner("★ 劝降成功！%s已归顺我方，入驻%s待命（可立即整军或赏赐神兵）！" % [cap.name, cname])
+				_set_banner("劝降成功：%s已归顺我方，入驻%s待命（可立即整军或赏赐神兵）。" % [cap.name, cname])
 			elif res == 2:
 				_set_banner("太守体力不足 4 点，无法劝降。", true)
 			else:
@@ -265,7 +265,7 @@ func _build_espionage_tab() -> void:
 			continue
 		for ep_id: int in bridge.get_city_commanders(nb):
 			if ep_id + 1 == nb_owner:
-				continue # Cannot alienate/canvass rival ruler
+				continue # 敌方君主不可离间或策反
 			found_any = true
 			var ep: Dictionary = bridge.get_person_info(ep_id)
 			var card := PanelContainer.new()
@@ -308,7 +308,7 @@ func _build_espionage_tab() -> void:
 				var res := CityManager.exec(CityManager.OrderCode.CANVASS, city_id, actor_id, ep_id)
 				if res == 0:
 					GameAudio.play_ui(&"ui_confirm", -3.0)
-					_set_banner("★ 策反成功！%s已弃暗投明，入驻%s效力！" % [ep.name, city.name])
+					_set_banner("策反成功：%s已弃暗投明，入驻%s效力。" % [ep.name, city.name])
 				else:
 					_set_banner("招揽%s遭到拒绝，可先多次离间降低其忠诚度。" % ep.name, true)
 				_render_tab(2)

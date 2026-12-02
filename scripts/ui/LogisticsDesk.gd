@@ -36,7 +36,6 @@ func _render() -> void:
 	var enabled := EndgameLogistics.is_enabled(GameManager)
 	var preferred_front := int(EndgameLogistics.ensure_state(GameManager).get("frontline_city", -1))
 
-	# Section 1: Rear Logistics District
 	var logi_card := PanelContainer.new()
 	logi_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.JADE if enabled else UITheme.GOLD_RIM, UITheme.INK, 14, 3))
 	body_stack.add_child(logi_card)
@@ -111,7 +110,6 @@ func _render() -> void:
 	)
 	l_stack.add_child(toggle_btn)
 
-	# Section 2: Final Coalition Showdown
 	var sd_card := PanelContainer.new()
 	var can_sd := EndgameLogistics.can_trigger_showdown(GameManager)
 	sd_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.RUST if can_sd else UITheme.BORDER, UITheme.INK, 14, 3))
@@ -138,7 +136,7 @@ func _render() -> void:
 		]
 		s_stack.add_child(sd_desc)
 		var sd_btn := Button.new()
-		sd_btn.text = "★ 发起终局会盟决战（%s → %s）" % [pair.source_name, pair.target_name]
+		sd_btn.text = "发起终局会盟决战（%s → %s）" % [pair.source_name, pair.target_name]
 		sd_btn.theme_type_variation = &"PrimaryButton"
 		sd_btn.custom_minimum_size.y = 44
 		sd_btn.pressed.connect(func():

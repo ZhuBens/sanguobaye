@@ -1,6 +1,5 @@
 extends Node
 
-## 全局资源与 JSON 数据缓存管理器
 
 var _json_cache: Dictionary = {}
 var _res_cache: Dictionary = {}

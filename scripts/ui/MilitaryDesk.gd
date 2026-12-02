@@ -717,7 +717,7 @@ func _update_dispatch_visuals(roster: Array[int], city: Dictionary, target: Dict
 		vs_odds_badge.text = "未编队"
 		vs_odds_badge.add_theme_color_override("font_color", UITheme.MUTED)
 	elif enemy_arms == 0 or ratio >= 1.35:
-		vs_odds_badge.text = "★ 稳操胜券"
+		vs_odds_badge.text = "稳操胜券"
 		vs_odds_badge.add_theme_color_override("font_color", UITheme.JADE)
 	elif ratio >= 0.95:
 		vs_odds_badge.text = "▲ 势均力敌"

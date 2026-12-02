@@ -318,7 +318,6 @@ func _draw() -> void:
 	var mounted := int(unit.arms_type) in [0, 4] or has_hare
 	var can_act := bool(unit.get("can_act", true))
 
-	# Living idle breathing motion
 	var breathe := 0.0
 	var idle_bob := 0.0
 	if not SettingsManager.reduced_motion:
@@ -328,7 +327,6 @@ func _draw() -> void:
 	var total_lift := sprite_lift + idle_bob
 	var shadow_scale := clampf(1.0 - total_lift * 0.015, 0.65, 1.0)
 
-	# Ground ellipse shadow & tactical base ring
 	var ground := PackedVector2Array()
 	for step in range(33):
 		var angle := TAU * step / 32.0
@@ -341,7 +339,6 @@ func _draw() -> void:
 		outer_ring.append(Vector2(cos(angle) * 34.0, sin(angle) * 14.0))
 	draw_polyline(outer_ring, ring, 2.8 if selected else 1.7, true)
 
-	# Red Hare crimson ember aura ring
 	if has_hare:
 		var aura_alpha := 0.45 + 0.25 * sin(idle_time * 4.5 + idle_phase)
 		var aura := PackedVector2Array()
@@ -350,7 +347,6 @@ func _draw() -> void:
 			aura.append(Vector2(cos(angle) * 38.0, sin(angle) * 16.0))
 		draw_polyline(aura, Color(UITheme.EMBER, aura_alpha), 2.2, true)
 
-	# Rotating bronze tactical ticks when selected
 	if selected:
 		var rot := idle_time * 1.4 if not SettingsManager.reduced_motion else 0.0
 		for k in range(4):
@@ -401,16 +397,13 @@ func _draw() -> void:
 	var sprite_rect := Rect2(Vector2(-width * 0.5, -HEIGHT + 1.0), Vector2(width, HEIGHT))
 	var breath_scale := Vector2(1.0 - breathe * 0.014, 1.0 + breathe * 0.018)
 
-	# Draw lunge afterimages behind unit
 	for ghost in afterimages:
 		draw_set_transform(ghost.offset - Vector2(0, total_lift), ghost.lean, Vector2(facing, 1.0) * sprite_pose)
 		draw_texture_rect(miniature, sprite_rect, false, Color(ring, ghost.alpha * 0.55))
 
-	# Subtle team rim silhouette behind unit for crisp battlefield readability
 	draw_set_transform(recoil - Vector2(0, total_lift), sprite_lean, Vector2(facing, 1.0) * sprite_pose * breath_scale * 1.055)
 	draw_texture_rect(miniature, sprite_rect, false, Color(team, 0.24 if selected else 0.14))
 
-	# Draw main unit sprite
 	draw_set_transform(recoil - Vector2(0, total_lift), sprite_lean, Vector2(facing, 1.0) * sprite_pose * breath_scale)
 	var tint := Color.WHITE if can_act else Color("#959c98")
 	if hit_flash > 0.0:
@@ -420,7 +413,6 @@ func _draw() -> void:
 	draw_texture_rect(miniature, sprite_rect, false, tint)
 	draw_set_transform(Vector2.ZERO)
 
-	# Low-HP battle damage warning (rising dark smoke wisps & crimson pulse under 35%)
 	var live_ratio := clampf(displayed_arms / initial_arms, 0.0, 1.0)
 	if live_ratio > 0.0 and live_ratio <= 0.35 and not SettingsManager.reduced_motion:
 		var warn_a := 0.35 + 0.30 * sin(idle_time * 6.0 + idle_phase)
@@ -430,7 +422,6 @@ func _draw() -> void:
 			var wpos := Vector2(sin(wp * TAU + w) * 14.0, -24.0 - wp * 48.0)
 			draw_circle(wpos, 3.5 + wp * 5.5, Color(0.12, 0.10, 0.10, (1.0 - wp) * 0.42))
 
-	# Ornate unit nameplate & Ghost HP bar
 	var caption := "%s  %d" % [unit.name, roundi(displayed_arms)]
 	if chaos:
 		caption += " · 乱"
@@ -447,7 +438,6 @@ func _draw() -> void:
 	draw_rect(plate, ring.darkened(0.25) if selected else UITheme.BORDER, false, 1.0)
 	draw_string(font, Vector2(-text_width * 0.5, 25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UITheme.PAPER)
 
-	# Dual-layer HP bar (Ghost damage trail + live ratio)
 	var bar_rect := Rect2(-line_width * 0.5, 31, line_width, 4)
 	draw_rect(bar_rect, Color("#24302c"))
 	var ghost_ratio := clampf(ghost_arms / initial_arms, 0.0, 1.0)
@@ -456,7 +446,6 @@ func _draw() -> void:
 	var hp_col := team if (not friendly or live_ratio > 0.35) else UITheme.EMBER
 	draw_rect(Rect2(bar_rect.position, Vector2(line_width * live_ratio, 4)), hp_col)
 
-	# Hero battlefield speech callout bubble
 	if callout_alpha > 0.01 and not callout_text.is_empty():
 		var b_font := UITheme.BODY_FONT
 		var b_size := b_font.get_string_size(callout_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)

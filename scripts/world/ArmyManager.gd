@@ -1,6 +1,5 @@
 extends Node
 
-## 战略地图 <-> 战斗地图 数据交换桥梁 (ArmyDispatch <-> BattleResult)
 
 class ArmyDispatch:
 	var commander_id: int = 0
@@ -100,7 +99,7 @@ func apply_battle_result(result: int, remaining_arms: int, final_morale: int, ti
 				GameManager.finale.claim_showdown_victory(bridge, GameManager.owned_cities())
 				GameManager.log_chronicle("终局", "会盟决战大捷！攻克反霸联军主城【%s】，定鼎天下！" % str(target.get("name", "敌城")))
 				showdown_won = true
-			# Prioritize seizing a named weapon held by defeated defenders in this battle
+			# 优先缴获战败守将持有的名器
 			var seized_id := -99
 			var binfo: Dictionary = bridge.get_battle_info()
 			var defeated_ids: Array[int] = []
@@ -108,7 +107,7 @@ func apply_battle_result(result: int, remaining_arms: int, final_morale: int, ti
 				var du: Dictionary = bridge.get_battle_unit(u_idx)
 				var dpid := int(du.get("person_id", -1))
 				defeated_ids.append(dpid)
-				# Capture routed non-ruler enemy defenders (65% chance)
+				# 溃败的非君主守将有 65% 概率被俘
 				if dpid >= 0 and dpid + 1 != active_dispatch.previous_owner and int(du.get("arms", 0)) == 0:
 					var roll := absi(dpid * 31 + active_dispatch.dst_city * 17 + int(bridge.get_month()) * 13) % 100
 					if roll < 65 and GameManager.add_captive(dpid, active_dispatch.dst_city, active_dispatch.previous_owner):

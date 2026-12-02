@@ -7,7 +7,7 @@ enum Tier { OUTPOST, HUB, CORE }
 const TERRAIN_NAMES := ["山地", "平原", "滨河", "湖滨", "沿海"]
 const TIER_NAMES := ["普通据点", "区域重镇", "核心城池"]
 
-# Map design classifications shared across the four campaign periods.
+# 四个剧本共用的城池地形分类
 const PROFILES := {
 	"西凉": Vector2i(Terrain.MOUNTAIN, Tier.HUB),
 	"北平": Vector2i(Terrain.PLAIN, Tier.HUB),
@@ -49,7 +49,7 @@ const PROFILES := {
 	"建宁": Vector2i(Terrain.MOUNTAIN, Tier.HUB),
 }
 
-# Small adjustments to put waterfront gates next to the artwork's banks.
+# 微调水岸城池坐标，使其贴合底图河岸位置
 const BANK_OFFSETS := {
 	"襄平": Vector2(-12, 1),
 	"北海": Vector2(45, 0),

@@ -10,7 +10,6 @@ const SPARK := preload("res://assets/vfx/kenney/spark_04.png")
 
 enum Surface { DRY, WOODS, WATER, STONE }
 
-## Tactile Combat VFX: Hitstop, Layered Slashes, Volley Arrows, Swirling Fireball, Bagua Hold Seal
 
 static func hitstop(host: Node, duration := 0.055) -> void:
 	if host == null or not host.is_inside_tree() or SettingsManager.reduced_motion:
@@ -83,7 +82,6 @@ static func spawn_fireball(parent: Node2D, start_pos: Vector2, end_pos: Vector2,
 static func spawn_arrow(parent: Node2D, start_pos: Vector2, end_pos: Vector2, damage: int,
 		on_contact := Callable()) -> Tween:
 	GameAudio.play_world(&"arrow_release", parent.to_global(start_pos), -0.5)
-	# Visual 3-arrow volley for archers (two decorative flank arrows + main arrow carrying impact)
 	if not SettingsManager.reduced_motion:
 		for flank in [-1.0, 1.0]:
 			_spawn_single_arrow(parent,
@@ -379,7 +377,6 @@ static func show_hold(parent: Node2D, point: Vector2, hit: bool) -> void:
 		spawn_damage_text(parent, point, "落空", UITheme.PAPER)
 		return
 	GameAudio.play_world(&"hold", parent.to_global(point), -1.5)
-	# Rotating octagonal jade Bagua seal
 	var seal := Node2D.new()
 	seal.position = point
 	seal.scale = Vector2(1.0, 0.44)

@@ -32,6 +32,7 @@ var coalition_level := 0
 const ORDER_ASSIGN_WEAPON := 201
 const ORDER_RELEASE_CAPTIVE := 202
 const ORDER_RANSOM_CAPTIVE := 203
+const UNASSIGNED_PERSON := 65535
 
 var captured_relics: Array[int] = []
 var weapon_assignments: Dictionary = {}
@@ -475,7 +476,7 @@ func grant_relic(relic_id: int) -> bool:
 func assign_weapon(weapon_id: int, person_id: int, persist := true) -> bool:
 	if bridge == null or weapon_id < 0 or weapon_id >= 11:
 		return false
-	var target := 65535 if person_id < 0 else person_id
+	var target := UNASSIGNED_PERSON if person_id < 0 else person_id
 	if bridge.exec_order(ORDER_ASSIGN_WEAPON, weapon_id, target, 0) != 0:
 		return false
 	if person_id >= 0:
@@ -635,7 +636,7 @@ func _apply_restored_campaign(data: Dictionary) -> String:
 		var wid := int(wid_key)
 		var pid := int(saved_weapons[wid_key])
 		weapon_assignments[str(wid)] = pid
-		bridge.exec_order(ORDER_ASSIGN_WEAPON, wid, 65535 if pid < 0 else pid, 0)
+		bridge.exec_order(ORDER_ASSIGN_WEAPON, wid, UNASSIGNED_PERSON if pid < 0 else pid, 0)
 	captives.clear()
 	for c in data.get("captives", []):
 		if c is Dictionary:

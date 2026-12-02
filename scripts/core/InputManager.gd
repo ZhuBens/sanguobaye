@@ -1,6 +1,5 @@
 extends Node
 
-## 跨平台统一输入管理器 (屏蔽鼠标 / 触屏 / 键盘设备差异)
 
 signal action_select_single(screen_pos: Vector2)
 signal action_box_select(rect: Rect2)
@@ -42,7 +41,7 @@ func _process(delta: float) -> void:
 		action_camera_pan.emit(pan.normalized() * 380.0 * delta)
 
 func _input(event: InputEvent) -> void:
-	# Keep a gesture that began on the map even when the finger crosses the HUD.
+	# 保持从地图发起的手势，避免手指滑过 HUD 时中断
 	if event is InputEventScreenTouch and not event.pressed and _touches.has(event.index):
 		_handle_touch(event)
 		get_viewport().set_input_as_handled()

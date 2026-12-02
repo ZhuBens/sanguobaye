@@ -4,7 +4,7 @@ class_name RulerRank
 const METRICS := ["cities", "food", "troops", "horses"]
 const LABELS := ["城池", "粮草", "兵力", "马匹"]
 const UNITS := ["座", "", "人", "匹"]
-# A row lists the minimum controlled cities, stored grain, soldiers and horses.
+# 每档依次为：最低城池数、存粮、兵力、战马
 const REQUIREMENTS := [
 	[0, 0, 0, 0],
 	[1, 600, 450, 60],

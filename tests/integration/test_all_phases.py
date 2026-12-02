@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive verification of P1-P9 modules and datasets in SanGuoBaYe/."""
+"""验证项目核心脚本模块与基础数据完整性。"""
 
 import json
 from pathlib import Path
@@ -9,40 +9,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def check_files():
     required_scripts = [
-        # P1
+        # 核心管理器
         "scripts/core/GameManager.gd", "scripts/core/SceneManager.gd", "scripts/core/EventBus.gd",
         "scripts/core/TimeManager.gd", "scripts/core/SaveManager.gd", "scripts/core/ResourceManager.gd",
         "scripts/core/SettingsManager.gd", "scripts/core/InputManager.gd",
-        # P2
-        "scripts/battle/IsoMapSystem.gd", "scripts/battle/UnitBase.gd", "scripts/battle/UnitData.gd",
-        "scripts/battle/UnitManager.gd", "scripts/battle/UnitSelection.gd",
-        "scripts/battle/UnitMovement.gd", "scripts/battle/UnitAnimation.gd",
-        # P3
-        "scripts/generals/General.gd", "scripts/generals/GeneralManager.gd",
-        "scripts/generals/SkillManager.gd", "scripts/generals/EquipmentManager.gd",
-        "scripts/world/UnitTypeSystem.gd", "scripts/world/FactionManager.gd",
-        # P4
-        "scripts/battle/BattleManager.gd", "scripts/battle/MovementSystem.gd",
-        "scripts/battle/PathfindingSystem.gd", "scripts/battle/CombatSystem.gd",
-        "scripts/battle/DamageSystem.gd", "scripts/battle/FormationSystem.gd",
-        "scripts/battle/BattleAI.gd", "scripts/battle/BattleResultManager.gd",
-        # P5
-        "scripts/world/CityManager.gd", "scripts/economy/BuildingSystem.gd",
-        "scripts/economy/InteriorSystem.gd",
-        # P6
-        "scripts/world/WorldManager.gd", "scripts/world/ArmyManager.gd",
-        "scripts/world/StrategicMarchSystem.gd",
-        # P7
-        "scripts/ai/FactionAI.gd", "scripts/diplomacy/DiplomacySystem.gd",
-        "scripts/quests/HistoricalEventSystem.gd",
-        # P8
-        "scripts/quests/QuestSystem.gd", "scripts/quests/TutorialGuideSystem.gd",
-        # P9
-        "scripts/ui/UITheme.gd", "scripts/audio/AudioManager.gd", "assets/ASSETS_LICENSE.md",
+        # 战斗系统
+        "scripts/battle/BattleManager.gd", "scripts/battle/BattleMap.gd", "scripts/battle/BattlePiece.gd",
+        "scripts/battle/CombatSystem.gd", "scripts/battle/CombatVfx.gd", "scripts/battle/BattleCallouts.gd",
+        "scripts/battle/BattleAutoTactics.gd", "scripts/battle/BattleLessonGuide.gd",
+        # 战略世界与内政
+        "scripts/world/WorldManager.gd", "scripts/world/CityManager.gd", "scripts/world/ArmyManager.gd",
+        "scripts/world/StrategicMarchSystem.gd", "scripts/world/CampaignDiplomacy.gd",
+        "scripts/world/CampaignOperations.gd", "scripts/world/CampaignFinale.gd",
+        "scripts/economy/InteriorSystem.gd", "scripts/quests/TutorialGuideSystem.gd",
+        # 界面与音频
+        "scripts/ui/UITheme.gd", "scripts/ui/WorldHUD.gd", "scripts/ui/BattleHUD.gd",
+        "scripts/ui/WorldBattleReport.gd", "scripts/ui/EnemyStrikePanel.gd",
+        "scripts/audio/AudioManager.gd", "assets/ASSETS_LICENSE.md",
     ]
     for rel in required_scripts:
         assert (ROOT / rel).is_file(), f"Missing file: {rel}"
-    print(f"[PASS] Verified all {len(required_scripts)} P1-P9 module & license files exist")
+    print(f"[PASS] Verified all {len(required_scripts)} core module & license files exist")
 
 
 def check_datasets():
@@ -66,7 +53,7 @@ def check_datasets():
 def main():
     check_files()
     check_datasets()
-    print("ALL P1-P9 VERIFICATION CHECKS PASSED.")
+    print("ALL VERIFICATION CHECKS PASSED.")
 
 
 if __name__ == "__main__":

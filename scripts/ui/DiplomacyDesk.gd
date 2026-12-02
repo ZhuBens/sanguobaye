@@ -110,7 +110,6 @@ func _render_detail() -> void:
 	var my_gold := int(my_city_info.get("money", 0))
 	var my_thew := int(my_actor_info.get("thew", 0))
 
-	# Header Card
 	var head_card := PanelContainer.new()
 	head_card.add_theme_stylebox_override("panel", UITheme.card_surface(CampaignDiplomacy.status_color(GameManager, fid), UITheme.INK, 14, 3))
 	detail_stack.add_child(head_card)
@@ -143,7 +142,6 @@ func _render_detail() -> void:
 
 	var can_act := my_city >= 0 and my_actor >= 0 and my_thew >= 4
 
-	# Action buttons
 	var act_card := PanelContainer.new()
 	act_card.add_theme_stylebox_override("panel", UITheme.card_surface(UITheme.GOLD_RIM, UITheme.INK, 12, 3))
 	detail_stack.add_child(act_card)
@@ -189,7 +187,6 @@ func _render_detail() -> void:
 	)
 	a_stack.add_child(btn_ally)
 
-	# Joint strike picker if allied
 	if is_allied:
 		var enemy_cities: Array[Dictionary] = []
 		for cid in range(bridge.get_city_count()):

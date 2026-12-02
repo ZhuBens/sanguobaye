@@ -129,7 +129,6 @@ func _draw_base(accent: Color, width: float, emphasized: bool) -> void:
 		outline.append(ANCHOR + Vector2(cos(angle) * radius, sin(angle) * 8.0))
 	draw_colored_polygon(outline, Color(0.02, 0.045, 0.05, 0.90))
 	draw_polyline(outline, accent, 2.8 if emphasized else 2.2, true)
-	# Rotating compass tick marks around selected/destination city
 	if (selected or destination) and not SettingsManager.reduced_motion:
 		var rot := anim_time * 1.2
 		for k in range(4):

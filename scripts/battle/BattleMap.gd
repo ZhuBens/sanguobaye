@@ -276,7 +276,6 @@ func _draw() -> void:
 	])
 	var breath := 0.5 + 0.5 * sin(anim_time * 3.0)
 
-	# 1. Draw 3D extruded sand-table cliff slab on the front perimeter
 	for y in range(MAP_H):
 		for x in range(MAP_W):
 			var center := iso_to_screen(x, y)
@@ -302,7 +301,6 @@ func _draw() -> void:
 				draw_colored_polygon(right_face, Color("#11161f"))
 				draw_polyline(right_face, Color("#06080c"), 1.5, true)
 
-	# 2. Draw painterly ancient terrain tiles
 	for y in range(MAP_H):
 		for x in range(MAP_W):
 			var grid := Vector2i(x, y)
@@ -372,7 +370,6 @@ func _draw_weather() -> void:
 		return
 	match weather:
 		Weather.RAIN:
-			# Slanted ancient-battlefield rain streaks + ground splash rings
 			for i in range(52):
 				var seed_x := fmod(i * 193.7 + anim_time * 180.0, 960.0)
 				var seed_y := fmod(i * 127.3 + anim_time * 540.0, 660.0)
@@ -385,7 +382,6 @@ func _draw_weather() -> void:
 				weather_overlay.draw_arc(Vector2(rx, ry), 3.0 + phase * 12.0, 0.0, TAU, 14,
 					Color("#b9e2ec", (1.0 - phase) * 0.42), 1.2, true)
 		Weather.WIND:
-			# Sweeping ochre sand/wind ribbons across the pass
 			for i in range(14):
 				var prog := fmod(anim_time * (0.45 + (i % 3) * 0.12) + i * 0.23, 1.0)
 				var y := 160.0 + i * 38.0 + sin(anim_time * 2.5 + i) * 14.0
@@ -393,7 +389,6 @@ func _draw_weather() -> void:
 				var alpha := sin(prog * PI) * 0.28
 				weather_overlay.draw_line(Vector2(x, y), Vector2(x + 95.0, y - 10.0), Color("#e8c892", alpha), 2.2, true)
 		Weather.SUNNY:
-			# Subtle warm diagonal sunlight shafts
 			for i in range(3):
 				var drift := sin(anim_time * 0.55 + i * 1.9) * 24.0
 				var bx := 260.0 + i * 240.0 + drift

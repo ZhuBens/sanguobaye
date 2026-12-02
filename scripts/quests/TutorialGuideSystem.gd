@@ -161,7 +161,6 @@ static func open_handbook(host: Control) -> void:
 			child.queue_free()
 		var ch: Dictionary = chapters[clampi(index, 0, chapters.size() - 1)]
 
-		# Chapter Header
 		var heading_row := HBoxContainer.new()
 		heading_row.add_theme_constant_override("separation", 10)
 		article.add_child(heading_row)
@@ -182,7 +181,6 @@ static func open_handbook(host: Control) -> void:
 		heading.add_theme_color_override("font_color", UITheme.PAPER)
 		heading_row.add_child(heading)
 
-		# Summary Highlight Strip
 		var summary_box := PanelContainer.new()
 		summary_box.add_theme_stylebox_override("panel", UITheme.badge_surface(UITheme.JADE, 14, 10))
 		var summary_lbl := Label.new()
@@ -195,7 +193,6 @@ static func open_handbook(host: Control) -> void:
 		summary_box.add_child(summary_lbl)
 		article.add_child(summary_box)
 
-		# Optional 4-Troop Tactical Grid
 		if bool(ch.get("troop_table", false)):
 			var t_grid := GridContainer.new()
 			t_grid.columns = 2
@@ -225,8 +222,7 @@ static func open_handbook(host: Control) -> void:
 				tc.add_child(tv)
 				t_grid.add_child(tc)
 
-		# Optional Shortcuts Grid
-		if bool(ch.get("shortcuts", false)):
+			if bool(ch.get("shortcuts", false)):
 			var s_grid := GridContainer.new()
 			s_grid.columns = 2
 			s_grid.add_theme_constant_override("h_separation", 10)
@@ -261,8 +257,7 @@ static func open_handbook(host: Control) -> void:
 				kc.add_child(kr)
 				s_grid.add_child(kc)
 
-		# Structured Detail Cards
-		for c: Dictionary in ch.get("cards", []):
+			for c: Dictionary in ch.get("cards", []):
 			var card := PanelContainer.new()
 			card.add_theme_stylebox_override("panel", UITheme.card_surface(c.accent, UITheme.INK, 14, 3))
 			var stack := VBoxContainer.new()

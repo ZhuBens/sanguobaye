@@ -197,7 +197,7 @@ func refresh(info: Dictionary, units: Array[Dictionary], selected: int, action: 
 	elif action == CombatSystem.Action.ULTIMATE:
 		var ult_info := CombatSystem.ultimate_info(data)
 		var ult_r := 4 if int(ult_info.get("id", 0)) == 22 else 3
-		guide("★ 战法【%s】已锁定！点击带角标的敌军或城门即可释放。" % ult_info.name if has_targets or gate_closed else "战法范围 %d 格，请先接近敌军或城门再释放。" % ult_r)
+		guide("战法【%s】已锁定，点击带角标的敌军或城门释放。" % ult_info.name if has_targets or gate_closed else "战法范围 %d 格，请先接近敌军或城门再释放。" % ult_r)
 	else:
 		var distance := 3 if action == CombatSystem.Action.FIRE else reach
 		var step := "点击青色格移动。 " if bool(data.can_move) else ""
@@ -524,7 +524,7 @@ func _refresh_ultimate_ui(selected: int, data: Dictionary, can_act: bool) -> voi
 	ultimate_button.disabled = not ready
 	ultimate_button.set_pressed_no_signal(ready and is_ult_mode)
 	ultimate_button.theme_type_variation = &"PrimaryButton" if ready else &""
-	ultimate_button.text = ("已禁咒 · 无法施放" if silenced else ("★ 选择目标中 · %s" % ult.name if is_ult_mode else "★ 释放战法 · %s" % ult.name)) if rage >= 100 else "战法蓄力 %d%% · %s" % [rage, ult.name]
+	ultimate_button.text = ("已禁咒 · 无法施放" if silenced else ("选择目标 · %s" % ult.name if is_ult_mode else "释放战法 · %s" % ult.name)) if rage >= 100 else "战法蓄力 %d%% · %s" % [rage, ult.name]
 	ultimate_button.tooltip_text = "【%s】%s（攻击、受击或撞门积攒战意至 100%% 即可释放）" % [ult.name, str(ult.get("desc", ""))]
 
 func sync_auto_button(on: bool) -> void:

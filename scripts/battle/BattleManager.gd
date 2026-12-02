@@ -61,13 +61,13 @@ func _ready() -> void:
 	elif sab_tag == "粮道受阻":
 		start_rage += 20
 		enemy_morale_penalty = 10
-		bridge.exec_order(206, 0, 0, 35)
+		bridge.exec_order(CombatSystem.ORDER_GATE_SABOTAGE, 0, 0, 35)
 		opening_bonuses.append("【粮道受阻】敌城城门耐久开局 -35、士气 -10，我军战意 +20")
 	elif not sab_tag.is_empty():
 		base_morale += 15
 		start_rage += 35
 		enemy_morale_penalty = 15
-		bridge.exec_order(206, 0, 0, 25)
+		bridge.exec_order(CombatSystem.ORDER_GATE_SABOTAGE, 0, 0, 25)
 		opening_bonuses.append("【%s】敌城城门耐久 -25、士气 -15，我军士气 +15、战意 +35" % sab_tag)
 	combat.init_morale(info.unit_count, clampi(base_morale + relic_bonus, 0, 100), clampi(start_rage, 0, 100))
 	if enemy_morale_penalty > 0:
@@ -102,7 +102,7 @@ func _ready() -> void:
 		for k in restored.get("morale", {}):
 			combat.unit_morale[int(k)] = clampi(int(restored.morale[k]), 0, 100)
 		if restored.has("ai_ult_mask"):
-			bridge.exec_order(205, 0, 1, int(restored.get("ai_ult_mask", 0)))
+			bridge.exec_order(CombatSystem.ORDER_AI_ULT_MASK, 0, 1, int(restored.get("ai_ult_mask", 0)))
 		battle_hud.restore_log(restored.get("log", []))
 	if GameManager.checkpoint_recovered:
 		battle_hud.log_event("已从备份恢复战斗。")
@@ -179,117 +179,10 @@ func _refresh() -> void:
 	battle_hud.show_gate(gate)
 	battle_hud.refresh(info, units, selected_unit, combat_action, busy, enemy_phase, not targets.is_empty())
 	battle_hud.show_next_unit(units, _next_ready_unit())
-	_refresh_lesson(units, routes, targets, info.attacker_count)
+	BattleLessonGuide.refresh(self, units, routes, targets, info.attacker_count)
 
 func _has_legal_action(idx: int, units: Array[Dictionary], first_enemy: int, selected_routes: Dictionary) -> bool:
-	var bridge := GameManager.bridge
-	if bridge.battle_can_hit_gate(idx):
-		return true
-	for target in range(first_enemy, units.size()):
-		for action in [CombatSystem.Action.ATTACK, CombatSystem.Action.FIRE, CombatSystem.Action.WATER, CombatSystem.Action.ROCK, CombatSystem.Action.CHAOS, CombatSystem.Action.HOLD]:
-			if bridge.battle_can_target_skill(idx, target, action):
-				return true
-	for ally in range(first_enemy):
-		if bridge.battle_can_target_skill(idx, ally, CombatSystem.Action.HEAL):
-			return true
-	if not units[idx].can_move:
-		return false
-	if idx == selected_unit:
-		return not selected_routes.is_empty()
-	var pos: Vector2i = units[idx].grid_pos
-	for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var nx := pos.x + step.x
-		var ny := pos.y + step.y
-		if nx >= 0 and nx < BattleMap.MAP_W and ny >= 0 and ny < BattleMap.MAP_H and not bridge.battle_path(idx, nx, ny).is_empty():
-			return true
-	return false
-
-func _refresh_lesson(units: Array[Dictionary], routes: Dictionary, targets: Array[int], first_enemy: int) -> void:
-	var tutorial := GameManager.tutorial
-	var empty := Vector2i(-1, -1)
-	battle_map.recommend_move(empty)
-	if not busy and combat_action == CombatSystem.Action.HOLD:
-		battle_hud.lesson("", "")
-		return
-	if defending:
-		var hint := "城门可暂时阻挡敌军。门破后，注意城门格。"
-		if int(gate.get("hp", 0)) == 0:
-			hint = "守住城门，击退敌军，或撑到回合结束。"
-		battle_hud.lesson("守城", hint if not busy else "")
-		return
-	if not tutorial.enabled:
-		battle_hud.lesson("", "")
-		return
-	if not gate.is_empty() and int(gate.hp) > 0:
-		_show_siege_lesson(routes)
-		return
-	if not busy and not gate.is_empty() and selected_unit >= 0 and targets.is_empty():
-		var gate_pos: Vector2i = gate.grid_pos
-		var unit_pos: Vector2i = units[selected_unit].grid_pos
-		if unit_pos.x < gate_pos.x and routes.has(gate_pos):
-			battle_map.recommend_move(gate_pos)
-			battle_hud.lesson("攻城 · 入城", "点铜色菱形的城门格入城，两侧城墙仍不能通过。")
-			return
-	if busy:
-		battle_hud.lesson("新手 4 / 4 · 守军行动" if enemy_phase else "新手 4 / 4 · 指令执行中", "")
-		return
-	var enemies_alive := false
-	for idx in range(first_enemy, units.size()):
-		enemies_alive = enemies_alive or int(units[idx].arms) > 0
-	if not enemies_alive:
-		battle_hud.lesson("新手 4 / 4 · 结算胜利", "守军已退。点「结算胜利」接管城池。", "end")
-		return
-	if selected_unit < 0:
-		battle_hud.lesson("新手 4 / 4 · 选择武将", "点一名己方武将，查看可移动的青格。")
-		return
-	var unit := units[selected_unit]
-	if not unit.can_act:
-		var other_ready := false
-		for idx in range(first_enemy):
-			other_ready = other_ready or bool(units[idx].can_act)
-		var hint := "可点另一位武将继续，或结束我方行动。" if other_ready else "我军已行动。结束我方行动，让守军行动。"
-		battle_hud.lesson("新手 4 / 4 · 交给守军", hint, "end")
-	elif not targets.is_empty():
-		battle_hud.lesson("新手 4 / 4 · 攻击守军", "点带铜色角标的敌军进攻。攻击后本队本回合结束。")
-	else:
-		for idx in range(first_enemy, units.size()):
-			if GameManager.bridge.battle_can_target(selected_unit, idx, true):
-				battle_hud.lesson("新手 4 / 4 · 切换火攻", "点「火攻」，三格内可打带角标的敌军。", "fire")
-				return
-		var recommended := tutorial.recommended_position(routes, units, first_enemy)
-		if recommended != empty:
-			battle_map.recommend_move(recommended)
-			battle_hud.lesson("新手 4 / 4 · 接近守军", "%s已选中。点带铜色菱形的青格接近守军。" % unit.name)
-		else:
-			battle_hud.lesson("新手 4 / 4 · 等待下一回合", "本队够不到守军。可换武将，或结束我方行动。", "end")
-
-
-func _show_siege_lesson(routes: Dictionary) -> void:
-	if busy:
-		battle_hud.lesson("攻城 · 守军行动" if enemy_phase else "攻城 · 指令执行中", "")
-		return
-	if battle_map.gate_targetable:
-		battle_hud.lesson("攻城 · 冲击城门", "点击门板撞门，会用掉本队的进攻机会。")
-		return
-	if selected_unit >= 0 and int(battle_map.units[selected_unit].arms_type) == 2:
-		for idx in range(battle_map.attacker_count):
-			var ally := battle_map.units[idx]
-			if int(ally.arms) > 0 and int(ally.arms_type) != 2:
-				battle_hud.lesson("攻城 · 选择近战", "弓兵负责远射。先切换步兵或骑兵撞门，再跟进入城。")
-				return
-	var approach: Vector2i = gate.grid_pos - Vector2i(1, 0)
-	var next := Vector2i(-1, -1)
-	var best := 999
-	for tile: Vector2i in routes:
-		var distance := absi(tile.x - approach.x) + absi(tile.y - approach.y)
-		if distance < best:
-			best = distance
-			next = tile
-	if next.x >= 0 and selected_unit >= 0 and battle_map.units[selected_unit].grid_pos != approach:
-		battle_map.recommend_move(next)
-		battle_hud.lesson("攻城 · 接近城门", "点铜色菱形格前进。城墙封住两侧，要从正门攻入。")
-	else:
-		battle_hud.lesson("攻城 · 整顿部队", "本队暂不能撞门。可换武将，或结束我方行动。", "end")
+	return BattleAutoTactics.has_legal_action(idx, selected_unit, units, first_enemy, selected_routes)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
@@ -624,7 +517,7 @@ func end_bout() -> void:
 	_refresh()
 	var bridge := GameManager.bridge
 	var before := GameManager.city_owners() if defending else PackedInt32Array()
-	# Resolve and show each defender before advancing the native turn.
+	# 逐一结算并播放守军行动，再推进原生回合
 	while true:
 		var gate_before := int(bridge.get_battle_gate().get("hp", 0))
 		var ai_ult := [0]
@@ -665,10 +558,10 @@ func _show_defender_action(idx: int, gate_before: int, ai_ult_id := 0) -> void:
 	if ai_ult_id > 0:
 		var ult := CombatSystem.ultimate_by_id(ai_ult_id)
 		GameAudio.play_sfx(&"war_cry", -2.0)
-		battle_hud.play_cutin(after[idx], "★ 敌将战法 · " + str(ult.name), ult.color)
+		battle_hud.play_cutin(after[idx], "敌将战法 · " + str(ult.name), ult.color)
 		battle_map.pieces[idx].say_callout(CombatSystem.hero_callout(commander, "ult"), ult.color, 2.0)
 		_camera_zoom_punch(0.085)
-		if ai_ult_id == 6:
+		if ai_ult_id == CombatSystem.UltId.ZHUGELIANG:
 			battle_map.set_weather(BattleMap.Weather.SUNNY)
 			battle_hud.set_weather(BattleMap.Weather.SUNNY)
 		var source := battle_map.pieces[idx]
@@ -697,7 +590,7 @@ func _show_defender_action(idx: int, gate_before: int, ai_ult_id := 0) -> void:
 			var healed := int(after[ally].arms) - int(before[ally].arms)
 			if healed > 0:
 				CombatVfx.show_heal(battle_map, battle_map.pieces[ally].position, healed)
-		battle_hud.log_event("★ 敌将%s释放战法【%s】，对我军共造成 %d 点伤害！" % [commander, ult.name, total_dmg])
+		battle_hud.log_event("敌将%s释放战法【%s】，对我军共造成 %d 点伤害！" % [commander, ult.name, total_dmg])
 		return
 	var gate_state: Dictionary = GameManager.bridge.get_battle_gate()
 	var gate_after := int(gate_state.get("hp", 0))
@@ -901,15 +794,7 @@ func _run_auto_step() -> void:
 					acted = true
 					break
 			if not silenced:
-				var heal_target := -1
-				var lowest_ratio := 0.55
-				for ally in range(info.attacker_count):
-					if int(units[ally].arms) > 0 and bridge.battle_can_target_skill(idx, ally, CombatSystem.Action.HEAL):
-						var open_a := maxi(1, int(units[ally].get("opening_arms", units[ally].arms)))
-						var ratio := float(units[ally].arms) / float(open_a)
-						if ratio < lowest_ratio:
-							lowest_ratio = ratio
-							heal_target = ally
+				var heal_target := BattleAutoTactics.pick_heal_target(idx, units, info.attacker_count)
 				if heal_target >= 0:
 					combat_action = CombatSystem.Action.HEAL
 					await _attack_target(heal_target)
@@ -920,57 +805,18 @@ func _run_auto_step() -> void:
 				await _hit_gate()
 				acted = true
 				break
-			var best_target := -1
-			var best_action := CombatSystem.Action.ATTACK
-			var best_score := -1
-			var actions_to_try := [CombatSystem.Action.ATTACK] if silenced else [CombatSystem.Action.ATTACK, CombatSystem.Action.FIRE, CombatSystem.Action.WATER, CombatSystem.Action.ROCK, CombatSystem.Action.CHAOS]
-			for action in actions_to_try:
-				for enemy in range(info.attacker_count, units.size()):
-					if int(units[enemy].arms) <= 0 or not bridge.battle_can_target_skill(idx, enemy, action):
-						continue
-					var e_pos: Vector2i = units[enemy].grid_pos
-					var tile_k := battle_map.terrain[e_pos.y * BattleMap.MAP_W + e_pos.x]
-					var e_arms := int(units[enemy].arms)
-					var score := maxi(10, 400 - e_arms / 3)
-					if action == CombatSystem.Action.ATTACK:
-						score += 45
-					elif (action == CombatSystem.Action.WATER and tile_k == BattleMap.RIVER) or (action == CombatSystem.Action.ROCK and tile_k == BattleMap.HILL) or (action == CombatSystem.Action.FIRE and tile_k == 3):
-						score += 95
-					elif action == CombatSystem.Action.CHAOS:
-						score = 260 + e_arms / 6 if e_arms >= 180 and not bool(units[enemy].get("chaos", false)) else 0
-					if score > best_score:
-						best_score = score
-						best_target = enemy
-						best_action = action
-			if best_target >= 0:
-				combat_action = best_action
-				await _attack_target(best_target)
+			var plan := BattleAutoTactics.pick_attack_plan(idx, units, info.attacker_count, battle_map.terrain, silenced)
+			if int(plan.target) >= 0:
+				combat_action = int(plan.action)
+				await _attack_target(int(plan.target))
 				acted = true
 				break
 			if bool(units[idx].can_move) and not battle_map.routes.is_empty():
-				var goal_pos := Vector2i(-1, -1)
-				if not gate.is_empty() and int(gate.hp) > 0:
-					goal_pos = gate.grid_pos - Vector2i(1, 0)
-				else:
-					var best_dist := 999
-					for enemy in range(info.attacker_count, units.size()):
-						if int(units[enemy].arms) > 0:
-							var d: int = absi(units[enemy].grid_pos.x - units[idx].grid_pos.x) + absi(units[enemy].grid_pos.y - units[idx].grid_pos.y)
-							if d < best_dist:
-								best_dist = d
-								goal_pos = units[enemy].grid_pos
-				if goal_pos.x >= 0:
-					var best_tile := Vector2i(-1, -1)
-					var best_step_dist := 999
-					for tile: Vector2i in battle_map.routes:
-						var d := absi(tile.x - goal_pos.x) + absi(tile.y - goal_pos.y)
-						if d < best_step_dist:
-							best_step_dist = d
-							best_tile = tile
-					if best_tile.x >= 0:
-						await _move_unit(best_tile)
-						acted = true
-						break
+				var best_tile := BattleAutoTactics.pick_advance_tile(idx, units, info.attacker_count, gate, battle_map.routes)
+				if best_tile.x >= 0:
+					await _move_unit(best_tile)
+					acted = true
+					break
 		if not auto_battle or not is_inside_tree():
 			break
 		if not acted:
@@ -989,33 +835,10 @@ func _camera_zoom_punch(boost := 0.06) -> void:
 	tw.tween_property(cam, "zoom", base_z, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func _can_ultimate_target(caster: int, enemy: int, units: Array[Dictionary], ult_id: int) -> bool:
-	if enemy < 0 or enemy >= units.size() or int(units[enemy].arms) <= 0:
-		return false
-	if GameManager.bridge.battle_can_target_skill(caster, enemy, CombatSystem.Action.FIRE):
-		return true
-	if ult_id == 22:
-		var off: Vector2i = (units[caster].grid_pos - units[enemy].grid_pos).abs()
-		return (off.x + off.y) <= 4
-	return false
+	return BattleAutoTactics.can_ultimate_target(caster, enemy, units, ult_id)
 
 func _pick_best_ultimate_target(caster: int, units: Array[Dictionary], first_enemy: int, ult_id: int) -> int:
-	var best := -1
-	var best_score := -1
-	var aoe_rad := 2 if ult_id in [7, 25] else (1 if ult_id in [1, 3, 6, 13, 21] else 0)
-	for enemy in range(first_enemy, units.size()):
-		if not _can_ultimate_target(caster, enemy, units, ult_id):
-			continue
-		var score := 100 + maxi(0, 300 - int(units[enemy].arms) / 2)
-		if aoe_rad > 0:
-			for other in range(first_enemy, units.size()):
-				if other != enemy and int(units[other].arms) > 0:
-					var d: int = absi(units[other].grid_pos.x - units[enemy].grid_pos.x) + absi(units[other].grid_pos.y - units[enemy].grid_pos.y)
-					if d <= aoe_rad:
-						score += 180
-		if score > best_score:
-			best_score = score
-			best = enemy
-	return best
+	return BattleAutoTactics.pick_best_ultimate_target(caster, units, first_enemy, ult_id)
 
 func toggle_ultimate_mode() -> void:
 	if busy or selected_unit < 0 or GameManager.bridge == null:
@@ -1062,7 +885,7 @@ func cast_ultimate(explicit_target := -1, explicit_gate := false) -> void:
 		battle_hud.guide("请先移动至城门正前方，再释放战法猛攻城门。")
 		return
 	if not hit_gate and target < 0:
-		battle_hud.guide("战法已就绪！请先移动至 %d 格内敌军或城门前再释放。" % (4 if ult_id == 22 else 3))
+		battle_hud.guide("战法已就绪！请先移动至 %d 格内敌军或城门前再释放。" % (4 if ult_id == CombatSystem.UltId.HUANGZHONG else 3))
 		return
 	combat_action = CombatSystem.Action.ATTACK
 
@@ -1077,14 +900,14 @@ func cast_ultimate(explicit_target := -1, explicit_gate := false) -> void:
 	battle_hud.lock_commands()
 	combat.consume_rage(selected_unit)
 	GameAudio.play_sfx(&"war_cry", -2.0)
-	battle_hud.play_cutin(attacker, "★ " + str(ult.name), ult.color)
+	battle_hud.play_cutin(attacker, str(ult.name), ult.color)
 	battle_map.pieces[selected_unit].say_callout(CombatSystem.hero_callout(str(attacker.name), "ult"), ult.color, 2.0)
 	_camera_zoom_punch(0.085)
 
 	var after := _read_units(info.unit_count)
 	var gate_after: Dictionary = bridge.get_battle_gate()
 
-	if ult_id == 6: # 诸葛亮：八阵天火焚强制转晴
+	if ult_id == CombatSystem.UltId.ZHUGELIANG:
 		battle_map.set_weather(BattleMap.Weather.SUNNY)
 		battle_hud.set_weather(BattleMap.Weather.SUNNY)
 
@@ -1103,7 +926,7 @@ func cast_ultimate(explicit_target := -1, explicit_gate := false) -> void:
 		for enemy in range(info.attacker_count, after.size()):
 			var dmg := int(before[enemy].arms) - int(after[enemy].arms)
 			var newly_held := not bool(before[enemy].get("held", false)) and bool(after[enemy].get("held", false))
-			var newly_chaos := (ult_id == 5 and enemy == target and int(after[enemy].arms) > 0) or (
+			var newly_chaos := (ult_id == CombatSystem.UltId.MACHAO and enemy == target and int(after[enemy].arms) > 0) or (
 				not bool(before[enemy].get("chaos", false)) and bool(after[enemy].get("chaos", false))
 			)
 			if dmg > 0:
@@ -1129,28 +952,16 @@ func cast_ultimate(explicit_target := -1, explicit_gate := false) -> void:
 			if healed > 0:
 				healed_count += 1
 				CombatVfx.show_heal(battle_map, battle_map.pieces[ally].position, healed)
-			if ult_id == 8 and int(after[ally].arms) > 0: # 曹操号令全军鼓舞
+			if ult_id == CombatSystem.UltId.CAOCAO and int(after[ally].arms) > 0:
 				combat.unit_morale[ally] = mini(100, combat.get_morale(ally) + 15)
 				if ally != selected_unit:
 					combat.add_rage(ally, 25)
 
 		var summary := "%s释放战法【%s】，共造成 %d 点伤害！" % [attacker.name, ult.name, total_dmg]
-		if ult_id == 2 and bool(after[selected_unit].can_act):
+		if ult_id == CombatSystem.UltId.GUANYU and bool(after[selected_unit].can_act):
 			summary += " 斩将连动，可再次行动！"
-		elif ult_id == 6:
-			summary += " 奇门改天转晴！"
-		elif ult_id == 8:
-			summary += " 全军鼓舞（回血/士气+15/战意+25%）！"
-		elif ult_id == 21:
-			summary += " 范围禁咒沉默生效！"
-		elif ult_id == 22:
-			summary += " 百步穿杨超远狙击！"
-		elif ult_id == 23:
-			summary += " 恶来狂戟破甲反扑！"
-		elif ult_id == 24:
-			summary += " 弦无虚发二段追射！"
-		elif ult_id == 25:
-			summary += " 连营火海席卷敌阵！"
+		elif CombatSystem.ULTIMATE_SUMMARY_NOTES.has(ult_id):
+			summary += str(CombatSystem.ULTIMATE_SUMMARY_NOTES[ult_id])
 		elif healed_count > 0:
 			summary += " 援护 %d 支友军恢复兵力！" % healed_count
 		battle_hud.log_event(summary)
@@ -1162,7 +973,7 @@ func cast_ultimate(explicit_target := -1, explicit_gate := false) -> void:
 func save_checkpoint(force := false) -> bool:
 	if GameManager.training_battle:
 		return false
-	var ai_mask: int = GameManager.bridge.exec_order(205, 0, 0, 0) if GameManager.bridge != null else 0
+	var ai_mask: int = GameManager.bridge.exec_order(CombatSystem.ORDER_AI_ULT_MASK, 0, 0, 0) if GameManager.bridge != null else 0
 	GameManager.battle_ui = {
 		"selected": selected_unit, "action": combat_action, "log": battle_hud.entries.duplicate(),
 		"chaos": chaotic_units.duplicate(), "rage": combat.unit_rage.duplicate(),

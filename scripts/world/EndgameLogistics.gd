@@ -87,7 +87,7 @@ static func run_monthly_logistics(game: Node) -> String:
 	var shipped_gold := 0
 	var last_target_name := ""
 	for cid in rears:
-		# Auto-develop rear cities that are still on MANUAL policy
+		# 对仍处于手动策略的后方城池自动托管开发
 		if game.policy_for(cid) == InteriorSystem.AutoPolicy.MANUAL:
 			var act := InteriorSystem.run_auto_interior(cid, game.actor_for_city(cid), InteriorSystem.AutoPolicy.BALANCED, false)
 			if act == "buy_horses" or act in InteriorSystem.ACTION_NAMES.values():
