@@ -1,0 +1,39 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="GDScript_p2test"]
+script/source = "extends Node2D
+
+var iso_map := IsoMapSystem.new()
+var unit_mgr := UnitManager.new()
+var selection := UnitSelection.new()
+@onready var cam := Camera2D.new()
+
+func _ready() -> void:
+	add_child(iso_map)
+	add_child(unit_mgr)
+	add_child(selection)
+	add_child(cam)
+	cam.position = Vector2(700, 410)
+	iso_map.generate_test_map()
+
+	for i in range(20):
+		var d := UnitData.new()
+		d.unit_id = i
+		d.faction_id = 1 if i < 10 else 2
+		d.is_mounted = (i % 3 == 0)
+		var gx := (i % 5) + (2 if i < 10 else 15)
+		var gy := (i / 5) + 3
+		unit_mgr.spawn_unit(self, iso_map, d, Vector2i(gx, gy))
+
+	InputManager.action_select_single.connect(func(p): selection.select_single(unit_mgr.active_units, p))
+	InputManager.action_box_select.connect(func(r): selection.select_box(unit_mgr.active_units, r))
+	InputManager.action_command_at.connect(func(p):
+		var g := iso_map.screen_to_iso(p)
+		for u in selection.selected:
+			UnitMovement.move_unit_to(u, iso_map, g)
+	)
+"
+
+[node name="P2_IsoTestScene" type="Node2D"]
+y_sort_enabled = true
+script = SubResource("GDScript_p2test")

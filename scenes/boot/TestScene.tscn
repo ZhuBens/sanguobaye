@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3 uid="uid://duxdvdiglhs2m"]
+
+[sub_resource type="GDScript" id="GDScript_test"]
+script/source = "extends Control
+
+@onready var log_lbl: Label = $Panel/LogLabel
+
+func _ready() -> void:
+	_run_p1_self_test()
+
+func _run_p1_self_test() -> void:
+	var lines: PackedStringArray = []
+	lines.append(\"=== P1 核心模块自检 ===\")
+	lines.append(\"EventBus: %s\" % (\"OK\" if EventBus != null else \"FAIL\"))
+	lines.append(\"ResourceManager preload: %s\" % (\"OK\" if ResourceManager.preload_core_data() else \"FAIL\"))
+	lines.append(\"SettingsManager target_fps: %d\" % SettingsManager.target_fps)
+	lines.append(\"InputManager touch_mode: %s\" % str(InputManager.touch_mode))
+
+	var save_res := SaveManager.save_slot(0, {\"test_tag\": \"p1_verify\", \"gold\": 500})
+	lines.append(\"SaveManager slot 0 write: %s\" % str(save_res.get(\"ok\", false)))
+	var load_res := SaveManager.load_slot(0)
+	var load_ok := bool(load_res.get(\"ok\", false)) and int(load_res.get(\"payload\", {}).get(\"gold\", 0)) == 500
+	lines.append(\"SaveManager slot 0 read+checksum: %s\" % str(load_ok))
+
+	var mig := SaveManager.migrate_envelope({\"schema_version\": 1, \"gold\": 123})
+	lines.append(\"SaveManager v1->v2 migration: %s\" % str(int(mig.get(\"schema_version\", 0)) == 2))
+	log_lbl.text = \"\\n\".join(lines)
+
+func _on_back_pressed() -> void:
+	SceneManager.goto_scene(\"menu\")
+"
+
+[node name="TestScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_test")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 80.0
+offset_right = 1280.0
+offset_bottom = 660.0
+
+[node name="LogLabel" type="Label" parent="Panel"]
+layout_mode = 2
+text = "Running P1 tests..."
+
+[node name="BackBtn" type="Button" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 690.0
+offset_right = 320.0
+offset_bottom = 740.0
+text = "返回主菜单"
+
+[connection signal="pressed" from="BackBtn" to="." method="_on_back_pressed"]

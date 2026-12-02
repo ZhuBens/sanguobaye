@@ -1,0 +1,5 @@
+[
+  {"id": 1, "name": "西凉铁骑", "faction_id": 6, "commander_id": 0, "city_id": 0, "arms": 1500, "morale": 85, "food": 900},
+  {"id": 2, "name": "虎豹前锋", "faction_id": 1, "commander_id": 1, "city_id": 20, "arms": 1200, "morale": 82, "food": 800},
+  {"id": 3, "name": "白毦亲卫", "faction_id": 2, "commander_id": 2, "city_id": 15, "arms": 1000, "morale": 88, "food": 750}
+]

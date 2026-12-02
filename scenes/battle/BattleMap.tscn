@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/BattleMap.gd" id="1_bmap"]
+
+[node name="BattleMap" type="Node2D"]
+texture_filter = 4
+script = ExtResource("1_bmap")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(700, 410)
+
+[node name="GroundEffects" type="Node2D" parent="."]
+
+[node name="Pieces" type="Node2D" parent="."]
+y_sort_enabled = true

@@ -1,0 +1,89 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/CampaignSerif.ttf" id="TitleFont"]
+
+[sub_resource type="GDScript" id="GDScript_loading"]
+script/source = "extends Control
+
+@onready var bar: ProgressBar = $Center/Card/VBox/ProgressBar
+@onready var status_lbl: Label = $Center/Card/VBox/StatusLabel
+
+func _ready() -> void:
+	theme = UITheme.build()
+	$Center/Card.add_theme_stylebox_override(\"panel\", UITheme.command_surface(26))
+	for candidate in [\"res://assets/ui/game_logo.png\", \"res://assets/ui/game_logo.jpg\"]:
+		if ResourceLoader.exists(candidate):
+			var tex := load(candidate) as Texture2D
+			if tex != null:
+				var logo := TextureRect.new()
+				logo.texture = tex
+				logo.custom_minimum_size = Vector2(360, 140)
+				logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				var mat := ShaderMaterial.new()
+				mat.shader = load(\"res://scenes/menu/LogoMatte.gdshader\")
+				logo.material = mat
+				var vbox := $Center/Card/VBox
+				$Center/Card/VBox/Brand.hide()
+				vbox.add_child(logo)
+				vbox.move_child(logo, 0)
+				break
+	bar.value = 12.0
+	status_lbl.text = \"正在整备废土军机与核心典籍...\"
+	await get_tree().process_frame
+	var ok := ResourceManager.preload_core_data()
+	bar.value = 72.0 if ok else 50.0
+	status_lbl.text = \"军机数据已就绪\" if ok else \"部分数据加载失败\"
+	await get_tree().process_frame
+	bar.value = 100.0
+	SceneManager.goto_scene(SceneManager.next_scene_key)
+"
+
+[node name="LoadingScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = SubResource("GDScript_loading")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.047, 0.071, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Brand" type="Label" parent="Center/Card/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.667, 0.267, 1)
+theme_override_fonts/font = ExtResource("TitleFont")
+theme_override_font_sizes/font_size = 42
+text = "三国霸业"
+
+[node name="StatusLabel" type="Label" parent="Center/Card/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.612, 0.659, 0.722, 1)
+theme_override_font_sizes/font_size = 15
+text = "正在加载..."
+
+[node name="ProgressBar" type="ProgressBar" parent="Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false

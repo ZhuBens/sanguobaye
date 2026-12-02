@@ -1,0 +1,25 @@
+[
+  {
+    "id": "ev_190_coalition",
+    "year": 190,
+    "month": 3,
+    "title": "十八路诸侯讨董",
+    "desc": "关东诸侯会盟酸枣，共讨董卓。",
+    "choices": [
+      {"label": "据险固守", "money_delta": 150, "food_delta": 200},
+      {"label": "主动出击", "morale_delta": 10}
+    ],
+    "next_event": "ev_192_changan"
+  },
+  {
+    "id": "ev_192_changan",
+    "year": 192,
+    "month": 4,
+    "title": "长安连环计",
+    "desc": "司徒王允巧施连环计，长安局势剧变。",
+    "choices": [
+      {"label": "重整军备", "arms_delta": 400}
+    ],
+    "next_event": ""
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {"id": "farm", "name": "农田", "max_level": 5, "base_cost": 80, "build_months": 1, "effect": "food_prod"},
+  {"id": "market", "name": "市场", "max_level": 5, "base_cost": 90, "build_months": 1, "effect": "money_tax"},
+  {"id": "barracks", "name": "兵营", "max_level": 5, "base_cost": 120, "build_months": 1, "effect": "conscript_cap"},
+  {"id": "smithy", "name": "武器坊", "max_level": 5, "base_cost": 140, "build_months": 2, "effect": "unit_attack"},
+  {"id": "academy", "name": "书院", "max_level": 5, "base_cost": 130, "build_months": 2, "effect": "general_iq_exp"},
+  {"id": "wall", "name": "城墙", "max_level": 5, "base_cost": 150, "build_months": 2, "effect": "city_defense"},
+  {"id": "hall", "name": "官府", "max_level": 5, "base_cost": 160, "build_months": 2, "effect": "order_slots"},
+  {"id": "training", "name": "练兵场", "max_level": 5, "base_cost": 110, "build_months": 1, "effect": "morale_gain"}
+]

@@ -1,0 +1,44 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="SanGuoBaYe"
+run/main_scene="res://scenes/boot/Boot.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://assets/ui/app_icon.png"
+
+[autoload]
+
+EventBus="*res://scripts/core/EventBus.gd"
+ResourceManager="*res://scripts/core/ResourceManager.gd"
+SettingsManager="*res://scripts/core/SettingsManager.gd"
+GameAudio="*res://scripts/audio/AudioManager.gd"
+SaveManager="*res://scripts/core/SaveManager.gd"
+TimeManager="*res://scripts/core/TimeManager.gd"
+InputManager="*res://scripts/core/InputManager.gd"
+SceneManager="*res://scripts/core/SceneManager.gd"
+GameManager="*res://scripts/core/GameManager.gd"
+ArmyManager="*res://scripts/world/ArmyManager.gd"
+
+[display]
+
+window/size/viewport_width=1400
+window/size/viewport_height=820
+window/size/window_width_override=1280
+window/size/window_height_override=750
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.063, 0.094, 0.094, 1)

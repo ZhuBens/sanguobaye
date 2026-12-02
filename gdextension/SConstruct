@@ -1,0 +1,40 @@
+#!/usr/bin/env python
+import os
+
+# Point godot_cpp_dir to your local godot-cpp checkout (e.g. git clone -b 4.3 https://github.com/godotengine/godot-cpp)
+godot_cpp_dir = os.environ.get("GODOT_CPP_DIR", "godot-cpp")
+env = SConscript(os.path.join(godot_cpp_dir, "SConstruct"))
+
+env.Append(CPPPATH=["src", "../../c_rewrite/include"])
+sources = Glob("src/*.cpp")
+
+if env["platform"] == "macos":
+    env.Append(LIBPATH=["../bin"], LIBS=["baye_core"])
+    env.Append(LINKFLAGS=["-Wl,-rpath,@loader_path"])
+else:
+    if env["platform"] == "android":
+        env.Append(LINKFLAGS=["-static-libstdc++", "-Wl,--exclude-libs,ALL"])
+    if env["platform"] == "windows" and env["use_mingw"] and env["use_llvm"]:
+        if str(env["LINK"]).endswith("-clang"):
+            env["LINK"] = str(env["CXX"])
+            env["LINKFLAGS"].remove("-lstdc++")
+            if "-static-libstdc++" in env["LINKFLAGS"]:
+                env["LINKFLAGS"].remove("-static-libstdc++")
+
+    native = env.Clone()
+    native.Append(CFLAGS=["/std:c11" if native.get("is_msvc") else "-std=c11"])
+    core_modules = (
+        "core", "fsm", "loader", "orders", "ai", "battle", "save",
+        "map", "assets", "story", "input", "api",
+    )
+    for module in core_modules:
+        sources += native.SharedObject(
+            "obj/baye_{}{}".format(module, env["suffix"]),
+            "../../c_rewrite/src/baye_{}.c".format(module),
+        )
+
+library = env.SharedLibrary(
+    "../bin/libbaye_gdext{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=sources,
+)
+Default(library)

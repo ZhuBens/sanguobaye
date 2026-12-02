@@ -1,0 +1,71 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("verify")
+
+func verify() -> void:
+	var game := root.get_node("GameManager")
+	var bridge: Node = game.bridge
+	var checkpoint := ProjectSettings.globalize_path("user://sorties-test-%d.bin" % OS.get_process_id())
+	assert(game.start_new_game(4, 1, false))
+	assert(bridge.start_battle_roster(1, 2, [49]))
+	assert(game.start_new_game(4, 1, false))
+	assert(bridge.get_sortie_status() == {"remaining": 2, "limit": 2, "deployed": false})
+	assert(not bridge.start_battle_roster(13, 18, [37, 37]))
+	assert(bridge.get_sortie_status().remaining == 2)
+	assert(bridge.start_battle_roster(13, 18, [37, 23]))
+	assert(bridge.get_sortie_status().remaining == 1)
+	assert(bridge.get_sortie_status(37).deployed and bridge.get_sortie_status(23).deployed)
+	assert(bridge.save_campaign(checkpoint) and bridge.load_campaign(checkpoint))
+	assert(bridge.get_battle_info().active and bridge.get_sortie_status().remaining == 1)
+	assert(bridge.battle_retreat())
+	assert(not bridge.start_battle_roster(13, 18, [37]) and not bridge.start_battle_roster(13, 18, [23]))
+	assert(bridge.get_sortie_status().remaining == 1)
+
+	assert(bridge.start_battle_roster(8, 3, [58, 26]))
+	assert(bridge.battle_retreat())
+	assert(bridge.get_sortie_status().remaining == 0)
+	assert(bridge.save_campaign(checkpoint) and bridge.load_campaign(checkpoint))
+	assert(bridge.get_sortie_status(37).deployed and bridge.get_sortie_status(58).deployed)
+	var food: int = bridge.get_city_info(1).food
+	assert(not bridge.start_battle_roster(1, 2, [49]))
+	assert(bridge.get_city_info(1).food == food and not bridge.get_sortie_status(49).deployed)
+
+	game.select_city(1)
+	assert(change_scene_to_file("res://scenes/strategic_map/WorldMap.tscn") == OK)
+	await process_frame
+	await process_frame
+	var hud := current_scene.get_node("WorldHUD")
+	var launch: Button = hud.get_node("%Attack")
+	assert(launch.text.contains("0/2") and not launch.disabled)
+	launch.pressed.emit()
+	assert(hud.pick_map_target(2))
+	hud.get_node("%Confirm").pressed.emit()
+	var desk: Window = hud.get_node("Interface").get_child(-1)
+	var captain_index: int = desk.lead.get_item_index(49)
+	assert(captain_index >= 0)
+	desk.lead.select(captain_index)
+	desk.lead.item_selected.emit(captain_index)
+	assert(desk.dispatch.disabled and desk.goal.text.contains("本月名额已用完"))
+	desk.hide()
+	desk.queue_free()
+
+	assert(bridge.get_sortie_status(26).deployed)
+	assert(bridge.start_defense(14, 8, 2, [26]))
+	assert(bridge.get_battle_info().player_defends and bridge.get_sortie_status().remaining == 0)
+	assert(bridge.load_campaign(checkpoint))
+	bridge.end_turn()
+	assert(bridge.get_sortie_status().remaining == 2 and not bridge.get_sortie_status(37).deployed)
+	assert(bridge.start_battle_roster(1, 2, [49]))
+
+	assert(game.start_new_game(1, 6, true))
+	assert(bridge.get_sortie_status().limit == 0)
+	assert(bridge.start_battle_roster(8, 14, [5]) and bridge.battle_retreat())
+	assert(not bridge.get_sortie_status(5).deployed)
+	assert(bridge.start_battle_roster(8, 14, [5]) and bridge.battle_retreat())
+	assert(bridge.start_defense(14, 8, 19, [5]))
+	assert(bridge.get_battle_info().player_defends)
+	assert(bridge.battle_retreat())
+	assert(DirAccess.remove_absolute(checkpoint) == OK)
+	print("PASS: monthly sorties, spent squads, checkpoint, defense and next-month reset")
+	quit()

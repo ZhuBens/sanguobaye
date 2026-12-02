@@ -1,0 +1,5 @@
+[
+  {"id": 1, "name": "曹操", "color": "#3cbcff", "money": 1200, "food": 1800, "relations": {"2": -40, "6": -80}},
+  {"id": 2, "name": "刘备", "color": "#37dc78", "money": 900, "food": 1500, "relations": {"1": -40, "6": -70}},
+  {"id": 6, "name": "董卓", "color": "#be50ff", "money": 2000, "food": 2400, "relations": {"1": -80, "2": -70}}
+]

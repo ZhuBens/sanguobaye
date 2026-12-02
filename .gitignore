@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+*.translation
+export_credentials.cfg
+
+# Build & native artifacts
+build/
+bin/
+gdextension/godot-cpp/
+*.os
+*.o
+*.dylib
+*.so
+*.dll
+*.a
+.sconsign.dblite
+
+# macOS
+.DS_Store
+._*

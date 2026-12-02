@@ -1,0 +1,21 @@
+三国霸业 · 音频来源
+
+配乐
+frontier_watch.ogg（关城暮色）与 siege_drums.ogg（铁门战鼓）
+为本项目原创编排与合成，使用循环结构。
+
+混合音效
+Kenney，Creative Commons CC0 1.0。
+RPG Audio: https://kenney.nl/assets/rpg-audio
+Impact Sounds: https://kenney.nl/assets/impact-sounds
+原始样本为 footstep00、footstep02、footstep_grass_001、impactMetal_medium_002、
+impactMetal_heavy_001、impactWood_medium_002、impactWood_heavy_003、impactPunch_medium_002。
+以上样本转为单声道并按场景分层混音。
+样本来源镜像: https://github.com/benjosua/nimbic/blob/8354f494e17f3ad1e7333f99d725a2980f15126c/CREDITS.md
+
+受击喊声
+EZduzziteh — Hurt Sound Effects，Creative Commons CC0 1.0。
+fire_cry_1 与 fire_cry_2 分别改自 hurt_05.mp3、hurt_01.mp3，并做了短音裁切和音高处理。
+https://opengameart.org/content/hurt-sound-effects
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="GDScript_boot"]
+script/source = "extends Node
+func _ready() -> void:
+	SceneManager.fit_initial_window()
+	SceneManager.goto_scene.call_deferred(\"menu\")
+"
+
+[node name="Boot" type="Node"]
+script = SubResource("GDScript_boot")

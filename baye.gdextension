@@ -1,0 +1,18 @@
+[configuration]
+
+entry_symbol = "baye_gdextension_init"
+compatibility_minimum = "4.3"
+
+[libraries]
+
+macos.debug = "res://bin/libbaye_gdext.macos.template_debug.universal.dylib"
+macos.release = "res://bin/libbaye_gdext.macos.template_debug.universal.dylib"
+windows.x86_64 = "res://bin/libbaye_gdext.windows.template_release.x86_64.dll"
+android.arm64 = "res://bin/libbaye_gdext.android.template_release.arm64.so"
+android.arm32 = "res://bin/libbaye_gdext.android.template_release.arm32.so"
+linux.debug.x86_64 = "res://bin/libbaye_gdext.linux.template_debug.x86_64.so"
+
+[dependencies]
+
+macos.debug = { "res://bin/libbaye_core.dylib": "" }
+macos.release = { "res://bin/libbaye_core.dylib": "" }
